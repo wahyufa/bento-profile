@@ -1,0 +1,65 @@
+.ql-hbar {
+  --hbar-navy: #302574;
+  --hbar-blue: #0fb0f8;
+  --hbar-line: #e6e8f0;
+  position: fixed;
+  right: 16px;
+  bottom: 12px;
+  left: 16px;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 4px;
+  border: 1px solid var(--hbar-line);
+  border-radius: 999px;
+  background: #fff;
+  box-shadow: 0 4px 16px rgba(18, 38, 63, 0.14);
+}
+.ql-hbar[hidden] { display: none; }
+
+.ql-hbar__btn {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: #eef8fe;
+  color: var(--hbar-navy);
+  cursor: pointer;
+}
+.ql-hbar__btn:hover:not(:disabled) { background: var(--hbar-blue); color: #fff; }
+.ql-hbar__btn:disabled { color: #c3c6d4; background: #f5f6fa; cursor: default; }
+.ql-hbar__btn:focus-visible { outline: 2px solid var(--hbar-navy); outline-offset: 2px; }
+.ql-hbar__btn--next svg { transform: scaleX(-1); }
+
+.ql-hbar__track {
+  position: relative;
+  flex: 1;
+  height: 12px;
+  border-radius: 999px;
+  background: #f0f1f6;
+  cursor: pointer;
+}
+.ql-hbar__thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 100%;
+  border-radius: 999px;
+  background: #b9bdd0;
+  cursor: grab;
+  touch-action: none;
+  transition: background-color 0.12s;
+}
+.ql-hbar__track:hover .ql-hbar__thumb { background: #8a8fa3; }
+.ql-hbar__thumb.is-dragging { background: var(--hbar-navy); cursor: grabbing; }
+.ql-hbar__thumb:focus-visible { outline: 2px solid var(--hbar-navy); outline-offset: 2px; }
+
+html.ql-hbar-page { overflow-x: hidden; }
+html.ql-hbar-page .qd-area { padding-bottom: 56px; }
