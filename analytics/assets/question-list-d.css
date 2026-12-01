@@ -431,3 +431,36 @@ body.qd-pinned { overflow: visible !important; }
 .qd-table thead .qd-qcol .qd-info-btn { position: absolute; top: 6px; left: 50%; margin: 0; transform: translateX(-50%); }
 .qd-table thead .qd-qcol .qd-info-btn .qd-info { margin: 0; }
 .qd-table thead .qd-qcol .qd-info-gap { display: none; }
+
+@media (min-width: 761px) {
+  .qd-table[data-rows="question"] { --qd-label: 232px; --qd-avg: 80px; }
+}
+.qd-table .qd-headwho { width: calc(var(--qd-col) - 4px); }
+.qd-table thead tr.qd-head > th.qd-student { padding-right: 2px; padding-left: 2px; }
+.qd-table thead tr.qd-head > th.qd-student:has(.qd-more) .qd-sort { gap: 36px; }
+.qd-table thead .qd-student .qd-more { top: auto; right: auto; bottom: 5px; left: 50%; width: 32px; transform: translateX(-50%); }
+
+.qd-table[data-rows="question"] { width: min-content; }
+.qd-table thead tr.qd-head > th.qd-student { padding-right: 2px !important; padding-left: 2px !important; }
+@media (min-width: 761px) {
+  .qd-table[data-rows="question"] { --qd-label: 244px; }
+  .qd-table[data-rows="question"] .qd-label { padding-right: 6px !important; padding-left: 8px !important; }
+  .qd-table[data-rows="question"] tbody .qd-row-label { gap: 4px !important; }
+  .qd-table[data-rows="question"] tbody tr.qd-part .qd-row-label { padding-left: 12px !important; }
+  .qd-table[data-rows="question"] .qd-toggle { white-space: nowrap; }
+  .qd-table[data-rows="question"] .qd-corner__tools { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; }
+}
+
+.qd-table thead th.qd-student .qd-avatar { display: block; width: 36px; margin: 0 auto; line-height: 0; }
+.qd-table thead .qd-headwho { margin-top: 2px; }
+.qd-table .qd-headwho .qd-state { margin-bottom: 1px; }
+.qd-table .qd-headwho .qd-name { max-height: 30px; line-height: 15px; }
+@media (min-width: 761px) {
+  .qd-pinned .qd-area.qd-compact .qd-table[data-rows="question"] thead th.qd-student { padding-top: 3px !important; }
+  .qd-area.qd-compact .qd-table thead th.qd-student .qd-avatar,
+  .qd-area.qd-compact .qd-table thead th.qd-student .qd-avatar img { width: 22px; height: 22px; }
+  .qd-area.qd-compact .qd-table thead th.qd-student .qd-headwho { height: 43px; margin-top: 1px; }
+  .qd-area.qd-compact .qd-table thead th.qd-student .qd-state { margin: 0; line-height: 12px; }
+  .qd-area.qd-compact .qd-table thead th.qd-student .qd-sort { bottom: 2px; }
+  .qd-area.qd-compact .qd-table thead th.qd-student .qd-more { height: 17px; bottom: 3px; }
+}

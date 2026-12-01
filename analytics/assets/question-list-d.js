@@ -2,7 +2,7 @@
   "use strict";
 
   var data = window.QuestionListData;
-  var MIN_COLUMN = window.innerWidth < 1024 ? 96 : 112;
+  var MIN_COLUMN = 80;
   var AVATAR = "https://static-contents-smartjen.heyhi.sg/img/profile/user_placeholder.jpg";
 
   [["Faith Liew", "Charlotte Faith Liew Xin Yi"], ["Amelia Loh", "Muhammad Haziq Danial bin Abdullah"],
@@ -191,7 +191,7 @@
 
   function statusText(s) {
     if (s.status === "live") return '<em class="qd-state qd-state--live">Attempting...</em>';
-    if (s.status === "idle") return '<em class="qd-state qd-state--away">Quiz Started &amp; Away</em>';
+    if (s.status === "idle") return '<em class="qd-state qd-state--away" title="Quiz Started &amp; Away">Started &amp; away</em>';
     return "";
   }
 
