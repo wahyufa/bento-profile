@@ -832,7 +832,14 @@
       if (compact !== area.classList.contains("qd-compact")) {
         var tall = table.offsetHeight;
         area.classList.toggle("qd-compact", compact);
-        box.style.marginBottom = compact ? Math.max(0, tall - table.offsetHeight) + "px" : "";
+        box.style.marginBottom = "";
+        if (compact) {
+          var shrunk = tall - table.offsetHeight;
+          var shrinkAt = window.scrollY + table.getBoundingClientRect().top - (stickAt - 4);
+          var maxScroll = document.documentElement.scrollHeight - window.innerHeight;
+          var keep = Math.max(0, Math.min(shrunk, shrinkAt + 8 - maxScroll));
+          if (keep) box.style.marginBottom = keep + "px";
+        }
       }
       var shift = 0;
       if (box.classList.contains("qd-wide") && table.tHead) {

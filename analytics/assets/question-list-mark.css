@@ -84,3 +84,7 @@ body .container-fruid:has(.fcd > .text-center:empty) { display: none; }
 @media (min-width: 761px) {
   body .container-fruid .report-option { margin-top: 8px !important; }
 }
+
+@media (min-width: 761px) {
+  body.qd-pinned .main.pb-4, body.qe-pinned .main.pb-4 { padding-bottom: 0 !important; }
+}
