@@ -62,13 +62,13 @@ body[data-wa] .wa-head h1 { margin: 22px 0 18px; color: var(--wa-navy); font: 70
 
 .wa-pick {
   display: flex; align-items: flex-end; flex-wrap: wrap; gap: 12px 16px;
-  max-width: 1140px; margin: 0 auto 18px; padding: 0 12px;
+  margin: 0 0 18px; padding: 0 24px;
 }
-.wa-pick__field { position: relative; flex: 1 1 260px; min-width: 0; }
+.wa-pick__field { position: relative; flex: 0 1 380px; min-width: 0; }
 .wa-pick__label { display: block; margin: 0 0 6px 2px; color: var(--wa-navy); font: 700 13px Montserrat, sans-serif; }
 
 .wa-start {
-  max-width: 1116px; margin: 0 auto 24px; padding: 26px 28px;
+  max-width: 1116px; margin: 0 24px 24px; padding: 26px 28px;
   border-radius: 16px; background: #fff; box-shadow: 0 1px 3px rgba(30, 34, 64, 0.06);
 }
 .wa-start h2 { margin: 0 0 18px; color: var(--wa-navy); font: 700 18px Montserrat, sans-serif; }
@@ -214,7 +214,7 @@ body[data-wa] .wa-option { display: flex; align-items: center; gap: 10px; margin
   height: 40px; padding: 0 30px 0 12px; border: 1px solid #e3e6ef; border-radius: 12px; background-color: #fff;
   color: var(--wa-grey-text); font: 400 14px "Nunito Sans", sans-serif; cursor: pointer;
 }
-.wa-show { margin: 0 0 0 auto; }
+.wa-show { margin: 0; }
 
 .wa-area { margin: 0; padding: 0 24px 24px; }
 .wa-table {
@@ -300,6 +300,7 @@ body[data-wa] .wa-switch {
   body[data-wa] { --wa-first: 150px; --wa-avg: 64px; --wa-col: 72px; --wa-head-h: 120px; }
   .wa-steps { grid-template-columns: 1fr; }
   .wa-start { margin: 0 12px 20px; padding: 20px 16px; }
+  .wa-pick { padding: 0 12px; }
   .wa-pick__field { flex-basis: 100%; }
   .wa-toolbar { position: static; padding: 10px 12px; }
   .wa-show { margin-left: 0; }
