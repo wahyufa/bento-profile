@@ -35,7 +35,7 @@ body[data-wa] .wa-head h1 { margin: 22px 0 18px; color: var(--wa-navy); font: 70
 .wa-btn--outline { background: #fff; border-color: var(--wa-blue); color: var(--wa-blue); height: 36px; font-size: 13px; }
 .wa-btn--outline:hover { background: #eef8fe; }
 .wa-btn--square { width: 40px; padding: 0; }
-.wa-btn:focus-visible, .wa-select:focus-visible, .wa-icon-btn:focus-visible, .wa-sort__btn:focus-visible,
+.wa-btn:focus-visible, .wa-select:focus-visible, .wa-icon-btn:focus-visible, .wa-headsort:focus-visible,
 .wa-cell:focus-visible, .wa-sheet-link:focus-visible, .wa-expand:focus-visible, .wa-textbtn:focus-visible {
   outline: 2px solid var(--wa-blue); outline-offset: 2px;
 }
@@ -241,7 +241,7 @@ body[data-wa] .wa-option { display: flex; align-items: center; gap: 10px; margin
 .wa-corner { padding: 10px 12px; text-align: left; }
 .wa-head-label { display: block; color: var(--wa-navy); font: 700 13px Montserrat, sans-serif; }
 .wa-corner .wa-head-label { margin-bottom: 8px; }
-body[data-wa] .wa-switch, body[data-wa] .wa-sortby {
+body[data-wa] .wa-switch {
   display: flex; align-items: center; gap: 8px; margin: 6px 0 0; color: var(--wa-muted);
   font: 400 12px "Nunito Sans", sans-serif; cursor: pointer;
 }
@@ -251,7 +251,6 @@ body[data-wa] .wa-switch, body[data-wa] .wa-sortby {
 .wa-switch input:checked + span { background: var(--wa-blue); }
 .wa-switch input:checked + span::after { transform: translateX(13px); }
 .wa-switch input:focus-visible + span { outline: 2px solid var(--wa-blue); outline-offset: 2px; }
-.wa-sortby select { height: 26px; padding: 0 6px; border: 1px solid #e3e6ef; border-radius: 7px; background: #fff; color: var(--wa-ink); font: 400 12px "Nunito Sans", sans-serif; }
 
 .wa-avg { padding: 8px 4px; text-align: center; }
 .wa-avg .wa-head-label { font-size: 12px; line-height: 1.25; }
@@ -265,19 +264,10 @@ body[data-wa] .wa-switch, body[data-wa] .wa-sortby {
   display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
   min-height: 30px; color: var(--wa-ink); font: 600 12px/15px "Nunito Sans", sans-serif; word-break: break-word; cursor: default;
 }
-.wa-sort { display: inline-flex; gap: 2px; margin-top: 6px; }
-.wa-sort__btn {
-  display: grid; place-items: center; width: 24px; height: 22px; padding: 0;
-  border: 0; border-radius: 6px; background: none; color: #a3a8bb; cursor: pointer;
-}
-.wa-sort__btn:hover { background: #eef8fe; color: var(--wa-blue); }
-.wa-sort__btn.is-on { background: var(--wa-blue); color: #fff; }
 
 .wa-col--sheet { --wa-col: 132px; text-align: left; padding: 8px; }
-.wa-col__title { display: block; }
-.wa-col--sheet .wa-sheet-link { -webkit-line-clamp: 3; font-size: 12px; line-height: 15px; }
-.wa-coltools { display: flex; align-items: center; justify-content: space-between; margin-top: 4px; }
-.wa-coltools .wa-sort { margin-top: 0; }
+.wa-col__title { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; color: var(--wa-navy); font: 700 12px/15px Montserrat, sans-serif; }
+.wa-coltools { display: flex; justify-content: flex-end; margin-top: 2px; }
 
 .wa-rowhead { padding: 8px 6px 8px 12px; text-align: left; vertical-align: middle; font-weight: 400; }
 .wa-rowhead { display: table-cell; }
@@ -289,12 +279,10 @@ body[data-wa] .wa-switch, body[data-wa] .wa-sortby {
 .wa-sheet-link:hover { color: var(--wa-blue); text-decoration: underline; }
 .wa-sheet-meta { display: block; margin-top: 2px; color: var(--wa-muted); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .wa-rowtools { display: flex; align-items: center; gap: 2px; margin-top: 4px; }
-.wa-rowtools .wa-sort { margin-top: 0; }
 .wa-rowhead--student { height: 52px; }
 .wa-rowhead--student { white-space: nowrap; }
 .wa-rowhead--student .wa-avatar--sm { display: inline-block; vertical-align: middle; margin-right: 8px; }
 .wa-rowname { display: inline-block; max-width: 140px; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; font-weight: 600; }
-.wa-rowhead--student .wa-rowtools { display: inline-flex; vertical-align: middle; margin: 0 0 0 4px; }
 
 .wa-cell, .wa-avg-cell { height: 52px; padding: 0 4px; text-align: center; font-weight: 700; font-size: 13px; white-space: nowrap; }
 .wa-avg-cell { color: var(--wa-navy); }
@@ -313,14 +301,12 @@ body[data-wa] .wa-switch, body[data-wa] .wa-sortby {
   .wa-steps { grid-template-columns: 1fr; }
   .wa-start { margin: 0 12px 20px; padding: 20px 16px; }
   .wa-pick__field { flex-basis: 100%; }
-  .wa-pick > .wa-btn { width: 100%; }
   .wa-toolbar { position: static; padding: 10px 12px; }
   .wa-show { margin-left: 0; }
   .wa-select--sm { width: 160px; }
   .wa-area { padding: 0 12px 24px; overflow-x: auto; }
   .wa-table thead th, .wa-sum > * { position: static; }
   .wa-table th:first-child, .wa-table tr > :nth-child(2) { position: sticky; top: auto; }
-  .wa-corner .wa-sortby { flex-wrap: wrap; }
   .wa-rowname { max-width: 70px; }
   .wa-sheets th:nth-child(4), .wa-sheets td:nth-child(4) { display: none; }
 }
@@ -328,8 +314,55 @@ body[data-wa] .wa-switch, body[data-wa] .wa-sortby {
 .wa-rowhead__line { display: flex; align-items: center; gap: 4px; margin-top: 2px; }
 .wa-rowhead__line .wa-sheet-meta { flex: 1; min-width: 0; margin-top: 0; }
 .wa-rowhead__line .wa-rowtools { flex: none; margin-top: 0; }
-.wa-rowhead__line .wa-sort { gap: 0; }
-.wa-rowhead__line .wa-sort__btn { width: 22px; }
 .wa-rowhead__line .wa-icon-btn { width: 24px; height: 24px; }
 
 body[data-wa] { overflow: visible !important; overflow-anchor: none; }
+
+.wa-headsort {
+  display: block; width: 100%; margin: 0; padding: 4px 2px; border: 0; border-radius: 8px;
+  background: none; color: inherit; font: inherit; text-align: inherit; cursor: pointer;
+}
+.wa-headsort:hover { background: #f1f9fe; }
+.wa-headsort__icon { display: grid; place-items: center; height: 16px; margin-top: 4px; color: #c3c6d2; opacity: 0; transition: opacity 0.12s; }
+.wa-headsort:hover .wa-headsort__icon, .wa-headsort:focus-visible .wa-headsort__icon { opacity: 1; }
+.wa-headsort.is-on { background: #eef8fe; }
+.wa-headsort.is-on .wa-headsort__icon { opacity: 1; color: var(--wa-blue); }
+.wa-corner .wa-headsort { display: inline-flex; align-items: center; gap: 6px; width: auto; margin-bottom: 4px; padding: 4px 8px 4px 4px; }
+.wa-corner .wa-headsort .wa-head-label { margin: 0; }
+.wa-corner .wa-headsort__icon { margin: 0; }
+.wa-col--sheet .wa-headsort { padding: 4px; }
+.wa-col--sheet .wa-headsort .wa-sheet-meta { margin-top: 2px; font-size: 11px; }
+.wa-col--sheet .wa-headsort__icon { justify-content: start; }
+
+.wa-sortnote {
+  display: inline-flex; align-items: center; gap: 4px; height: 32px; padding: 0 4px 0 12px;
+  border-radius: 16px; background: #eef8fe; color: var(--wa-navy); font: 600 13px "Nunito Sans", sans-serif; white-space: nowrap;
+}
+.wa-sortnote button {
+  display: grid; place-items: center; width: 24px; height: 24px; padding: 0;
+  border: 0; border-radius: 50%; background: none; color: inherit; cursor: pointer;
+}
+.wa-sortnote button:hover { background: #d4effd; }
+
+body[data-wa] .qlf__section:has([id^="qlf-sortStudents"]) { display: none; }
+
+.wa-given { display: flex; align-items: center; gap: 10px; margin: 2px 0 8px; }
+.wa-given .wa-switch { margin: 0; color: var(--wa-ink); font-size: 13px; }
+.wa-hint { margin: 2px 0 8px; color: var(--wa-muted); font-size: 13px; }
+.wa-reach { color: var(--wa-good); }
+.wa-reach--none { color: var(--wa-muted); font-weight: 400; }
+.wa-sheets tr.is-off td { color: #a3a8bb; }
+.wa-sheets tr.is-off .wa-sheets__title { font-weight: 400; }
+.wa-sortnote { max-width: 300px; }
+.wa-sortnote__text { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.wa-head > th.wa-col--sheet { vertical-align: top; }
+
+.wa-pick__go { display: flex; align-items: center; gap: 12px; }
+.wa-pick__note { color: var(--wa-warn); font: 600 13px "Nunito Sans", sans-serif; }
+.wa-pick__note:empty { display: none; }
+.wa-btn[aria-busy="true"] { opacity: 0.75; cursor: progress; }
+.wa-area.is-stale .wa-table { opacity: 0.45; transition: opacity 0.15s; }
+@media (max-width: 760px) {
+  .wa-pick__go { flex-wrap: wrap; width: 100%; }
+  .wa-pick__go .wa-btn { width: 100%; }
+}

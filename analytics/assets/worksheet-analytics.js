@@ -14,8 +14,8 @@
     show: 10,
     searchIds: [],                                // "Search student": only these students when not empty
     hideNames: false,
-    rowSort: "newest",                            // corner "Sort by"
-    order: null,                                  // { kind: "col"|"row"|"average", id, dir } from the arrows
+    sort: null,                                   // { by, dir: "asc"|"desc" }
+    onlyGiven: true,
     filter: { sortStudents: "random", attemptMinutes: "0", averageScope: "page" }
   };
 
@@ -84,8 +84,10 @@
   var pickBar = document.getElementById("wa-pick");
   var studentsButton = document.getElementById("wa-students-button");
   var worksheetsButton = document.getElementById("wa-worksheets-button");
-  var viewButton = document.getElementById("wa-view");
   var startCard = document.getElementById("wa-start");
+  var viewButton = document.getElementById("wa-view");
+  var viewNote = document.getElementById("wa-view-note");
+  var loading = false;
   var toolbar = document.getElementById("wa-toolbar");
   var area = document.getElementById("wa-area");
   var table = document.getElementById("qd-table");
@@ -100,10 +102,13 @@
     worksheetsButton.textContent = sheetText || "Choose worksheets";
     worksheetsButton.classList.toggle("is-set", Boolean(sheetText));
     worksheetsButton.title = sheetText;
-    var ready = students.length && state.worksheets.length;
+    var ready = Boolean(students.length && state.worksheets.length);
     var changed = !state.viewed || !sameSet(state.viewed.students, students) || !sameSet(state.viewed.worksheets, state.worksheets);
-    viewButton.disabled = !(ready && changed);
-    viewButton.textContent = state.viewed && changed && ready ? "Update result" : "View result";
+    viewButton.disabled = loading || !(ready && changed);
+    viewButton.textContent = loading ? "Loading…" : state.viewed ? "Update result" : "View result";
+    var stale = Boolean(state.viewed && ready && changed);
+    viewNote.textContent = loading ? "" : stale ? "Choices changed. The table still shows the last result." : "";
+    area.classList.toggle("is-stale", stale);
     startCard.querySelectorAll(".wa-steps li").forEach(function (item, index) {
       item.classList.toggle("is-done", index === 0 ? Boolean(students.length) : index === 1 ? Boolean(state.worksheets.length) : false);
     });
@@ -177,6 +182,7 @@
       state.picked = studentDraft;
       closeStudentPanel();
       updatePickBar();
+      resetIfIncomplete();
       studentsButton.focus();
     }
   });
@@ -209,7 +215,12 @@
   var sheetQuery = "";
   var open = {}; // subject id or "subject|level" -> expanded
 
+  var pickerStudents = [];
+  function reachOf(sheet) {
+    return sheet.assigned.filter(function (id) { return pickerStudents.indexOf(id) !== -1; }).length;
+  }
   function sheetVisible(sheet) {
+    if (state.onlyGiven && pickerStudents.length && !reachOf(sheet)) return false;
     if (sheetTab === "tutor" && sheet.source !== "Tutor") return false;
     if (sheetTab === "admin" && sheet.source !== "Admin") return false;
     return !sheetQuery || (sheet.title + " " + sheet.className).toLowerCase().indexOf(sheetQuery) !== -1;
@@ -230,12 +241,20 @@
   }
 
   function renderSheetDialog() {
+    pickerStudents = pickedStudents(state.picked);
+    var shaped = pickerStudents.length > 0;
     var visibleAll = [];
+    var hiddenCount = 0;
     var body = data.subjects.map(function (subject) {
       var levelsHtml = "";
       var subjectIds = [];
       subject.levels.forEach(function (level) {
-        var sheets = level.worksheets.map(data.worksheet).filter(sheetVisible);
+        var all = level.worksheets.map(data.worksheet);
+        var sheets = all.filter(sheetVisible);
+        if (shaped && state.onlyGiven) hiddenCount += all.filter(function (s) { return !reachOf(s); }).length;
+        if (shaped) sheets = sheets.map(function (s, i) { return [s, i]; })
+          .sort(function (a, b) { return reachOf(b[0]) - reachOf(a[0]) || a[1] - b[1]; })
+          .map(function (pair) { return pair[0]; });
         if (!sheets.length) return;
         var levelIds = sheets.map(function (s) { return s.id; });
         subjectIds = subjectIds.concat(levelIds);
@@ -248,13 +267,17 @@
           '<button type="button" class="wa-expand" data-expand="' + key + '" aria-expanded="' + isOpen + '"><span>' + escapeHtml(level.name) + '</span><span class="wa-muted">' + plural(levelIds.length, "worksheet") + "</span>" +
           (levelState !== "none" ? '<span class="wa-count">' + levelIds.filter(function (id) { return sheetDraft.indexOf(id) !== -1; }).length + "</span>" : "") +
           '<span class="wa-chev">' + ICON.down + "</span></button></div>" +
-          (isOpen ? '<table class="wa-sheets"><thead><tr><th scope="col"><span class="wa-sr">Choose</span></th><th scope="col">Worksheet</th><th scope="col">Class</th><th scope="col">Created on</th><th scope="col">Assigned</th><th scope="col">Marked</th></tr></thead><tbody>' +
+          (isOpen ? '<table class="wa-sheets"><thead><tr><th scope="col"><span class="wa-sr">Choose</span></th><th scope="col">Worksheet</th><th scope="col">Class</th><th scope="col">Created on</th><th scope="col">' + (shaped ? "Given to" : "Assigned") + '</th><th scope="col">Marked</th></tr></thead><tbody>' +
             sheets.map(function (sheet) {
               var m = markedOf(sheet);
               var share = m.assigned ? Math.round((m.marked / m.assigned) * 100) : 0;
-              return '<tr><td>' + checkbox('data-ids="' + sheet.id + '"', checkState([sheet.id]), sheet.title) + "</td>" +
+              var reach = shaped ? reachOf(sheet) : 0;
+              var given = shaped
+                ? (reach ? '<b class="wa-reach">' + reach + "</b> of your " + pickerStudents.length : '<span class="wa-reach wa-reach--none">None of your ' + pickerStudents.length + "</span>")
+                : plural(m.assigned, "student");
+              return '<tr' + (shaped && !reach ? ' class="is-off"' : "") + '><td>' + checkbox('data-ids="' + sheet.id + '"', checkState([sheet.id]), sheet.title) + "</td>" +
                 '<td class="wa-sheets__title">' + escapeHtml(sheet.title) + ' <span class="wa-source">' + sheet.source + "</span></td>" +
-                "<td>" + escapeHtml(sheet.className) + "</td><td>" + shortDate(sheet.createdOn) + "</td><td>" + plural(m.assigned, "student") + "</td>" +
+                "<td>" + escapeHtml(sheet.className) + "</td><td>" + shortDate(sheet.createdOn) + "</td><td>" + given + "</td>" +
                 '<td><span class="wa-bar"><span style="width:' + share + '%"></span></span> ' + m.marked + "/" + m.assigned + "</td></tr>";
             }).join("") + "</tbody></table>" : "") +
           "</div>";
@@ -282,10 +305,16 @@
       }).join("") + "</div>" +
       '<div class="wa-panel__tools"><label class="wa-search">' + ICON.search + '<input type="search" placeholder="Search worksheet or class" value="' + escapeHtml(sheetQuery) + '" data-sheet-query></label>' +
       '<button type="button" class="wa-textbtn" data-sheet-all' + (visibleAll.length ? "" : " disabled") + ">" + (allOn ? "Clear all" : "Select all") + "</button></div>" +
+      (shaped
+        ? '<div class="wa-given"><label class="wa-switch"><input type="checkbox" data-only-given' + (state.onlyGiven ? " checked" : "") + "><span></span>" +
+          "Only worksheets given to your " + plural(pickerStudents.length, "chosen student") + "</label>" +
+          (state.onlyGiven && hiddenCount ? '<span class="wa-muted">' + hiddenCount + " hidden</span>" : "") + "</div>"
+        : '<p class="wa-hint">Choose students first to see which of these worksheets they were given.</p>') +
       (sheetDraft.length ? '<div class="wa-chips">' + sheetDraft.map(function (id) {
         return '<span class="wa-chip">' + escapeHtml(data.worksheet(id).title) + '<button type="button" data-unpick="' + id + '" aria-label="Remove ' + escapeHtml(data.worksheet(id).title) + '">' + ICON.close + "</button></span>";
       }).join("") + "</div>" : "") +
-      '<div class="wa-dialog__body">' + (body || '<p class="wa-none">No worksheet matches.</p>') + "</div>" +
+      '<div class="wa-dialog__body">' + (body || '<p class="wa-none">' +
+        (shaped && state.onlyGiven && !sheetQuery ? "None of these worksheets was given to the chosen students." : "No worksheet matches.") + "</p>") + "</div>" +
       '<div class="wa-panel__foot"><span class="wa-foot-note">' + (sheetDraft.length ? plural(sheetDraft.length, "worksheet") + " chosen" : "Nothing chosen yet") + "</span>" +
       '<button type="button" class="wa-btn wa-btn--ghost" data-sheet-clear' + (sheetDraft.length ? "" : " disabled") + '>Clear</button><button type="button" class="wa-btn wa-btn--primary" data-sheet-apply>Apply</button></div>';
     sheetDialog.querySelectorAll("[data-mixed]").forEach(function (input) { input.indeterminate = true; });
@@ -302,6 +331,14 @@
         if (level.worksheets.some(function (id) { return sheetDraft.indexOf(id) !== -1; })) { open[subject.id] = true; open[subject.id + "|" + level.name] = true; }
       });
     });
+    pickerStudents = pickedStudents(state.picked);
+    if (!Object.keys(open).length && pickerStudents.length) {
+      data.subjects.forEach(function (subject) {
+        subject.levels.forEach(function (level) {
+          if (level.worksheets.some(function (id) { return reachOf(data.worksheet(id)); })) { open[subject.id] = true; open[subject.id + "|" + level.name] = true; }
+        });
+      });
+    }
     if (!Object.keys(open).length) open[data.subjects[0].id] = true;
     renderSheetDialog();
     sheetDialog.showModal();
@@ -327,10 +364,17 @@
       state.worksheets = data.worksheets.map(function (s) { return s.id; }).filter(function (id) { return sheetDraft.indexOf(id) !== -1; });
       sheetDialog.close();
       updatePickBar();
+      resetIfIncomplete();
       worksheetsButton.focus();
     }
   });
   sheetDialog.addEventListener("change", function (event) {
+    if (event.target.matches("[data-only-given]")) {
+      state.onlyGiven = event.target.checked;
+      renderSheetDialog();
+      sheetDialog.querySelector("[data-only-given]").focus();
+      return;
+    }
     var ids = event.target.getAttribute("data-ids");
     if (!ids) return;
     ids = ids.split(",");
@@ -358,17 +402,38 @@
     else openSheetDialog();
   });
 
-  viewButton.addEventListener("click", function () {
-    state.viewed = { students: pickedStudents(state.picked), worksheets: state.worksheets.slice() };
-    state.page = 0;
-    state.searchIds = state.searchIds.filter(function (id) { return state.viewed.students.indexOf(id) !== -1; });
-    state.order = null;
-    startCard.hidden = true;
-    toolbar.hidden = false;
-    area.hidden = false;
+  function resetIfIncomplete() {
+    if (!state.viewed || (pickedStudents(state.picked).length && state.worksheets.length)) return;
+    state.viewed = null;
+    startCard.hidden = false;
+    toolbar.hidden = true;
+    area.hidden = true;
+    window.pinPageSideways(area, false);
+    area.classList.remove("qd-overflow");
+    document.dispatchEvent(new CustomEvent("qd:render"));
     updatePickBar();
-    render();
-    toast("Showing " + plural(state.viewed.worksheets.length, "worksheet") + " for " + plural(state.viewed.students.length, "student") + ".");
+  }
+
+  viewButton.addEventListener("click", function () {
+    var students = pickedStudents(state.picked);
+    var first = !state.viewed;
+    loading = true;
+    viewButton.setAttribute("aria-busy", "true");
+    updatePickBar();
+    setTimeout(function () {
+      loading = false;
+      viewButton.removeAttribute("aria-busy");
+      state.viewed = { students: students, worksheets: state.worksheets.slice() };
+      state.page = 0;
+      state.searchIds = state.searchIds.filter(function (id) { return students.indexOf(id) !== -1; });
+      if (state.sort && ["name", "average"].indexOf(state.sort.by) === -1) state.sort = null;
+      startCard.hidden = true;
+      toolbar.hidden = false;
+      area.hidden = false;
+      updatePickBar();
+      render();
+      toast((first ? "Showing " : "Updated: ") + plural(state.viewed.worksheets.length, "worksheet") + " for " + plural(students.length, "student") + ".");
+    }, 600);
   });
 
   function inTime(result) {
@@ -390,47 +455,54 @@
   function sheetAverage(sheetId, studentIds) { return average(studentIds.map(function (s) { return [sheetId, s]; })); }
   function band(percent) { return percent >= 75 ? "good" : percent >= 50 ? "warn" : "bad"; }
 
+  var RANK = { done: 0, pending: 1, noAnswer: 2, outside: 3, noRecord: 4, notAssigned: 5 };
+  function byName(a, b) { return a.localeCompare(b); }
+  function studentsAZ(list) { return list.slice().sort(function (a, b) { return byName(data.student(a).name, data.student(b).name); }); }
+  function sheetsNewest(list) { return list.slice().sort(function (a, b) { return data.worksheet(b).createdOn.localeCompare(data.worksheet(a).createdOn); }); }
+
+  function sortByResult(list, valueOf, dir) {
+    var sign = dir === "asc" ? 1 : -1;
+    return list.slice().sort(function (a, b) {
+      var x = valueOf(a), y = valueOf(b);
+      if (x.state === "done" && y.state === "done") return sign * (x.percent - y.percent);
+      return RANK[x.state] - RANK[y.state];
+    });
+  }
+  function averageResult(value) { return value === null ? { state: "notAssigned" } : { state: "done", percent: value }; }
+
+  function orderRows(rows, columns) {
+    var sort = state.sort;
+    var isSheets = state.rows === "worksheet";
+    var list = isSheets ? sheetsNewest(rows) : studentsAZ(rows);
+    if (!sort) return list;
+    if (sort.by === "name") {
+      var label = isSheets ? function (id) { return data.worksheet(id).title; } : function (id) { return data.student(id).name; };
+      list.sort(function (a, b) { return (sort.dir === "asc" ? 1 : -1) * byName(label(a), label(b)); });
+      return list;
+    }
+    if (sort.by === "average") {
+      return sortByResult(list, function (id) {
+        return averageResult(isSheets ? sheetAverage(id, columns) : studentAverage(id, columns));
+      }, sort.dir);
+    }
+    return sortByResult(list, function (id) { return isSheets ? shown(id, sort.by) : shown(sort.by, id); }, sort.dir);
+  }
+
   function studentList() {
     var list = state.viewed.students.slice();
     if (state.searchIds.length) list = list.filter(function (id) { return state.searchIds.indexOf(id) !== -1; });
-    var sort = state.filter.sortStudents;
-    var name = function (id) { return data.student(id).name; };
-    if (sort === "nameAsc") list.sort(function (a, b) { return name(a).localeCompare(name(b)); });
-    if (sort === "nameDesc") list.sort(function (a, b) { return name(b).localeCompare(name(a)); });
-    if (sort === "scoreDesc" || sort === "scoreAsc") {
-      var sign = sort === "scoreDesc" ? -1 : 1;
-      list.sort(function (a, b) {
-        var x = studentAverage(a, state.viewed.worksheets), y = studentAverage(b, state.viewed.worksheets);
-        if (x === null) return 1; if (y === null) return -1;
-        return sign * (x - y);
-      });
-    }
-    if (state.order && state.order.kind === "byWorksheet") list = orderBy(list, function (id) { return shown(state.order.id, id); });
-    return list;
+    return state.rows === "worksheet" ? studentsAZ(list) : orderRows(list, sheetsNewest(state.viewed.worksheets));
   }
-  function worksheetList(students) {
-    var list = state.viewed.worksheets.slice();
-    if (state.rowSort === "name") list.sort(function (a, b) { return data.worksheet(a).title.localeCompare(data.worksheet(b).title); });
-    if (state.rowSort === "newest") list.sort(function (a, b) { return data.worksheet(b).createdOn.localeCompare(data.worksheet(a).createdOn); });
-    if (state.order && state.order.kind === "byStudent") list = orderBy(list, function (id) { return shown(id, state.order.id); });
-    if (state.order && state.order.kind === "byAverage") {
-      var dir = state.order.dir === "asc" ? 1 : -1;
-      list.sort(function (a, b) {
-        var x = sheetAverage(a, students), y = sheetAverage(b, students);
-        if (x === null) return 1; if (y === null) return -1;
-        return dir * (x - y);
-      });
-    }
-    return list;
-  }
-  function orderBy(list, resultOf) {
-    var rank = { done: 0, pending: 1, noAnswer: 2, outside: 3, noRecord: 4, notAssigned: 5 };
-    var dir = state.order.dir === "asc" ? 1 : -1;
-    return list.slice().sort(function (a, b) {
-      var x = resultOf(a), y = resultOf(b);
-      if (x.state === "done" && y.state === "done") return dir * (x.percent - y.percent);
-      return rank[x.state] - rank[y.state];
-    });
+
+  function sortText() {
+    var sort = state.sort;
+    if (!sort) return "";
+    var isSheets = state.rows === "worksheet";
+    if (sort.by === "name") return (isSheets ? "worksheet name" : "student name") + (sort.dir === "asc" ? ", A–Z" : ", Z–A");
+    var what = sort.by === "average" ? "average score"
+      : isSheets ? (state.hideNames ? "this student's score" : data.student(sort.by).name + "'s score")
+      : "score on " + data.worksheet(sort.by).title;
+    return what + (sort.dir === "desc" ? ", highest first" : ", lowest first");
   }
 
   function pageInfo() {
@@ -454,6 +526,8 @@
       '<div class="wa-pager" aria-label="Students pages"><button type="button" data-page="-1" aria-label="Previous students"' + (state.page ? "" : " disabled") + ">" + ICON.left + "</button>" +
       "<span>" + from + "–" + to + " of " + total + "</span>" +
       '<button type="button" data-page="1" aria-label="Next students"' + (state.page < info.pages - 1 ? "" : " disabled") + ">" + ICON.right + "</button></div>" +
+      (state.sort ? '<span class="wa-sortnote" role="status" title="Sorted by ' + escapeHtml(sortText()) + '"><span class="wa-sortnote__text">Sorted by ' + escapeHtml(sortText()) + "</span>" +
+        '<button type="button" data-sort-clear aria-label="Clear sort" title="Back to the default order">' + ICON.close + "</button></span>" : "") +
       '<label class="wa-show"><span class="wa-sr">Students per page</span><select data-show>' + [10, 25, 50].map(function (n) {
         return '<option value="' + n + '"' + (n === state.show ? " selected" : "") + ">Show: " + n + "</option>";
       }).join("") + "</select></label>" +
@@ -531,7 +605,8 @@
 
   toolbar.addEventListener("click", function (event) {
     var rows = event.target.closest("[data-rows]");
-    if (rows) { state.rows = rows.getAttribute("data-rows"); state.order = null; render(); return; }
+    if (rows) { state.rows = rows.getAttribute("data-rows"); state.sort = null; state.page = 0; render(); return; }
+    if (event.target.closest("[data-sort-clear]")) { state.sort = null; render(); return; }
     var step = event.target.closest("[data-page]");
     if (step) { state.page += Number(step.getAttribute("data-page")); render(); return; }
     if (event.target.closest("[data-search-open]")) { if (searchPanel.hidden) openSearchPanel(); else closeSearchPanel(); return; }
@@ -559,12 +634,23 @@
   });
   window.addEventListener("scroll", placeSearchPanel, { passive: true });
 
-  function sortPair(kind, id, label) {
-    var on = state.order && state.order.kind === kind && state.order.id === id ? state.order.dir : "";
-    return '<span class="wa-sort">' +
-      '<button type="button" class="wa-sort__btn' + (on === "desc" ? " is-on" : "") + '" data-order="' + kind + '" data-id="' + id + '" data-dir="desc" title="' + escapeHtml(label) + ', highest first">' + ICON.down + "</button>" +
-      '<button type="button" class="wa-sort__btn' + (on === "asc" ? " is-on" : "") + '" data-order="' + kind + '" data-id="' + id + '" data-dir="asc" title="' + escapeHtml(label) + ', lowest first">' + ICON.up + "</button></span>";
+  function headSort(key, inner, label, extraAttrs) {
+    var on = state.sort && state.sort.by === key ? state.sort.dir : "";
+    return '<button type="button" class="wa-headsort' + (on ? " is-on" : "") + '" data-sort="' + key + '"' + (extraAttrs || "") +
+      ' title="' + escapeHtml(label) + '">' + inner +
+      '<span class="wa-headsort__icon" aria-hidden="true">' + (on === "asc" ? ICON.up : ICON.down) + "</span></button>";
   }
+  function ariaSort(key) {
+    if (!state.sort || state.sort.by !== key) return "";
+    return ' aria-sort="' + (state.sort.dir === "asc" ? "ascending" : "descending") + '"';
+  }
+  function nextSort(key) {
+    var first = key === "name" ? "asc" : "desc";
+    var other = first === "asc" ? "desc" : "asc";
+    if (!state.sort || state.sort.by !== key) return { by: key, dir: first };
+    return state.sort.dir === first ? { by: key, dir: other } : null;
+  }
+
   function name(studentId, index) { return state.hideNames ? "Student " + (index + 1) : data.student(studentId).name; }
   function fullName(text, css) {
     return '<span class="' + css + '" data-fullname="' + escapeHtml(text) + '" tabindex="0">' + escapeHtml(text) + "</span>";
@@ -584,15 +670,19 @@
     return "<" + (tag || "td") + ' class="wa-avg-cell">' + (value === null ? "–" : value + "%") + "</" + (tag || "td") + ">";
   }
   function corner(label) {
-    return '<th class="wa-corner" scope="col"><span class="wa-head-label">' + label + "</span>" +
-      '<label class="wa-switch"><input type="checkbox" data-hide-names' + (state.hideNames ? " checked" : "") + "><span></span>Hide names</label>" +
-      (state.rows === "worksheet"
-        ? '<label class="wa-sortby">Sort by <select data-row-sort><option value="newest"' + (state.rowSort === "newest" ? " selected" : "") + '>Newest</option><option value="name"' + (state.rowSort === "name" ? " selected" : "") + ">Name A–Z</option></select></label>"
-        : "") + "</th>";
+    return '<th class="wa-corner" scope="col"' + ariaSort("name") + ">" +
+      headSort("name", '<span class="wa-head-label">' + label + "</span>", "Sort by " + label.toLowerCase() + " name") +
+      '<label class="wa-switch"><input type="checkbox" data-hide-names' + (state.hideNames ? " checked" : "") + "><span></span>Hide names</label></th>";
   }
-  function sheetLabel(sheet, compact) {
-    return '<a class="wa-sheet-link" href="' + QUESTION_LIST_URL + '" title="Open the Question List of ' + escapeHtml(sheet.title) + '">' + escapeHtml(sheet.title) + "</a>" +
-      '<span class="wa-sheet-meta">' + escapeHtml(sheet.className) + (compact ? "" : " · From " + sheet.source) + "</span>";
+  function averageHead(rowsWord) {
+    return '<th class="wa-avg" scope="col"' + ariaSort("average") + ">" +
+      headSort("average", '<span class="wa-head-label">Average<br>score</span>', "Sort " + rowsWord + " by average score") + "</th>";
+  }
+  function infoButton(sheet) {
+    return '<button type="button" class="wa-icon-btn" data-info="' + sheet.id + '" aria-label="About ' + escapeHtml(sheet.title) + '" title="About this worksheet">' + ICON.info + "</button>";
+  }
+  function averageOfAll(sheets, students) {
+    return average(sheets.reduce(function (pairs, w) { return pairs.concat(students.map(function (s) { return [w, s]; })); }, []));
   }
 
   function render() {
@@ -600,56 +690,46 @@
     var info = pageInfo();
     renderToolbar(info);
     var averageStudents = state.filter.averageScope === "all" ? info.all : info.students;
-    var sheets = worksheetList(averageStudents);
     table.setAttribute("data-rows", state.rows);
     var html;
 
     if (state.rows === "worksheet") {
-      html = "<thead><tr class=\"wa-head\">" + corner("Worksheet") +
-        '<th class="wa-avg" scope="col"><span class="wa-head-label">Average<br>score</span>' + sortPair("byAverage", "all", "Sort worksheets by average score") + "</th>" +
+      var sheets = orderRows(state.viewed.worksheets, averageStudents);
+      html = '<thead><tr class="wa-head">' + corner("Worksheet") + averageHead("worksheets") +
         info.students.map(function (id, i) {
           var n = name(id, info.first + i);
-          return '<th class="wa-col" scope="col"><img class="wa-avatar" src="' + AVATAR + '" alt="">' + fullName(n, "wa-name") +
-            sortPair("byStudent", id, "Sort worksheets by " + (state.hideNames ? "this student" : n) + "'s score") + "</th>";
+          return '<th class="wa-col" scope="col"' + ariaSort(id) + ">" +
+            headSort(id, '<img class="wa-avatar" src="' + AVATAR + '" alt=""><span class="wa-name">' + escapeHtml(n) + "</span>",
+              "Sort worksheets by " + (state.hideNames ? "this student" : n) + "'s score") + "</th>";
         }).join("") + "</tr>" +
-        '<tr class="wa-sum"><th scope="row">Average</th>' + averageCell(average(sheets.reduce(function (pairs, w) { return pairs.concat(averageStudents.map(function (s) { return [w, s]; })); }, []))) +
+        '<tr class="wa-sum"><th scope="row">Average</th>' + averageCell(averageOfAll(sheets, averageStudents)) +
         info.students.map(function (id) { return averageCell(studentAverage(id, sheets)); }).join("") + "</tr></thead><tbody>" +
         sheets.map(function (wid) {
           var sheet = data.worksheet(wid);
           return '<tr><th class="wa-rowhead" scope="row">' +
             '<a class="wa-sheet-link" href="' + QUESTION_LIST_URL + '" title="Open the Question List of ' + escapeHtml(sheet.title) + '">' + escapeHtml(sheet.title) + "</a>" +
             '<span class="wa-rowhead__line"><span class="wa-sheet-meta">' + escapeHtml(sheet.className) + " · From " + sheet.source + "</span>" +
-            '<span class="wa-rowtools">' + sortPair("byWorksheet", wid, "Sort students by score on this worksheet") +
-            '<button type="button" class="wa-icon-btn" data-info="' + wid + '" aria-label="About ' + escapeHtml(sheet.title) + '">' + ICON.info + "</button></span></span></th>" +
+            '<span class="wa-rowtools">' + infoButton(sheet) + "</span></span></th>" +
             averageCell(sheetAverage(wid, averageStudents)) +
             info.students.map(function (sid) { return scoreCell(wid, sid); }).join("") + "</tr>";
         }).join("") + "</tbody>";
     } else {
-      html = "<thead><tr class=\"wa-head\">" + corner("Student") +
-        '<th class="wa-avg" scope="col"><span class="wa-head-label">Average<br>score</span>' + sortPair("byAverage", "all", "Sort students by average score") + "</th>" +
-        sheets.map(function (wid) {
+      var columns = sheetsNewest(state.viewed.worksheets);
+      html = '<thead><tr class="wa-head">' + corner("Student") + averageHead("students") +
+        columns.map(function (wid) {
           var sheet = data.worksheet(wid);
-          return '<th class="wa-col wa-col--sheet" scope="col"><span class="wa-col__title">' + sheetLabel(sheet, true) + "</span>" +
-            '<span class="wa-coltools">' + sortPair("byWorksheet", wid, "Sort students by score on " + sheet.title) +
-            '<button type="button" class="wa-icon-btn" data-info="' + wid + '" aria-label="About ' + escapeHtml(sheet.title) + '">' + ICON.info + "</button></span></th>";
+          return '<th class="wa-col wa-col--sheet" scope="col"' + ariaSort(wid) + ">" +
+            headSort(wid, '<span class="wa-col__title">' + escapeHtml(sheet.title) + '</span><span class="wa-sheet-meta">' + escapeHtml(sheet.className) + "</span>",
+              "Sort students by score on " + sheet.title) +
+            '<span class="wa-coltools">' + infoButton(sheet) + "</span></th>";
         }).join("") + "</tr>" +
-        '<tr class="wa-sum"><th scope="row">Average</th>' + averageCell(average(sheets.reduce(function (pairs, w) { return pairs.concat(averageStudents.map(function (s) { return [w, s]; })); }, []))) +
-        sheets.map(function (wid) { return averageCell(sheetAverage(wid, averageStudents)); }).join("") + "</tr></thead><tbody>";
-      var students = info.students.slice();
-      if (state.order && state.order.kind === "byAverage") {
-        var dir = state.order.dir === "asc" ? 1 : -1;
-        students.sort(function (a, b) {
-          var x = studentAverage(a, sheets), y = studentAverage(b, sheets);
-          if (x === null) return 1; if (y === null) return -1;
-          return dir * (x - y);
-        });
-      }
-      html += students.map(function (sid) {
+        '<tr class="wa-sum"><th scope="row">Average</th>' + averageCell(averageOfAll(columns, averageStudents)) +
+        columns.map(function (wid) { return averageCell(sheetAverage(wid, averageStudents)); }).join("") + "</tr></thead><tbody>";
+      html += info.students.map(function (sid) {
         var n = name(sid, info.all.indexOf(sid));
-        return '<tr><th class="wa-rowhead wa-rowhead--student" scope="row"><img class="wa-avatar wa-avatar--sm" src="' + AVATAR + '" alt="">' + fullName(n, "wa-rowname") +
-          '<span class="wa-rowtools">' + sortPair("byStudent", sid, "Sort worksheets by " + (state.hideNames ? "this student" : n) + "'s score") + "</span></th>" +
-          averageCell(studentAverage(sid, sheets)) +
-          sheets.map(function (wid) { return scoreCell(wid, sid); }).join("") + "</tr>";
+        return '<tr><th class="wa-rowhead wa-rowhead--student" scope="row"><img class="wa-avatar wa-avatar--sm" src="' + AVATAR + '" alt="">' + fullName(n, "wa-rowname") + "</th>" +
+          averageCell(studentAverage(sid, columns)) +
+          columns.map(function (wid) { return scoreCell(wid, sid); }).join("") + "</tr>";
       }).join("") + "</tbody>";
     }
     table.innerHTML = html;
@@ -657,12 +737,14 @@
   }
 
   table.addEventListener("click", function (event) {
-    var order = event.target.closest("[data-order]");
-    if (order) {
-      var next = { kind: order.getAttribute("data-order"), id: order.getAttribute("data-id"), dir: order.getAttribute("data-dir") };
-      var same = state.order && state.order.kind === next.kind && state.order.id === next.id && state.order.dir === next.dir;
-      state.order = same ? null : next;
+    var sortButton = event.target.closest("[data-sort]");
+    if (sortButton) {
+      var key = sortButton.getAttribute("data-sort");
+      state.sort = nextSort(key);
+      if (state.rows === "student") state.page = 0;
       render();
+      var again = table.querySelector('[data-sort="' + key + '"]');
+      if (again) again.focus();
       return;
     }
     var info = event.target.closest("[data-info]");
@@ -681,7 +763,6 @@
   });
   table.addEventListener("change", function (event) {
     if (event.target.matches("[data-hide-names]")) { state.hideNames = event.target.checked; render(); }
-    if (event.target.matches("[data-row-sort]")) { state.rowSort = event.target.value; state.order = null; render(); }
   });
 
   var infoDialog = document.createElement("dialog");
