@@ -45,11 +45,9 @@ function assignedHtml(stats, isTeacherWorksheet) {
   return `<strong>${stats.total} Students</strong><br> (${stats.branches} Branches, ${stats.classes} Classes, ${stats.teachers} ${teacherLabel})`;
 }
 
-// HQ worksheets can be assigned to several branches: show the count, then the branch names.
+// Always the creator's branch, even when assigned to several: "Assigned To" has the count.
 function branchCellHtml(worksheet) {
-  const branchIds = worksheetBranchIds(worksheet);
-  if (branchIds.length === 1) return `<strong>${escapeHtml(branchName(branchIds[0]))}</strong>`;
-  return `<strong>${branchIds.length} Branches</strong><br>${escapeHtml(branchIds.map(branchName).join(", "))}`;
+  return `<strong>${escapeHtml(branchName(worksheet.branchId))}</strong>`;
 }
 
 function examIconHtml() {
@@ -67,7 +65,7 @@ function rowHtml(worksheet) {
   return `
     <tr>
       <td><div><strong>${escapeHtml(worksheet.name)}</strong>${worksheet.isExam ? examIconHtml() : ""}<br>${escapeHtml(worksheet.subject)}</div></td>
-      <td><strong>${escapeHtml(worksheet.creator.name)}</strong><br>${escapeHtml(worksheet.creator.role)}</td>
+      <td><strong>${escapeHtml(worksheet.creator.name)}</strong><br>${escapeHtml(creatorRoleLabel(worksheet, IS_HQ))}</td>
       ${branchCell}
       <td>
         <div class="completion-rate">
@@ -158,19 +156,18 @@ createSearchableSelect(document.getElementById("worksheetFilter"), {
   onChange: (value) => applyFilter({ worksheetId: value }),
 });
 
-/* Created By (hq-2.html): HQ / Admin / Tutor groups, each opening with an "All …" option, then
+/* Created By (hq-2.html): Admin / Tutor groups, each opening with an "All …" option, then
    every creator with their branch and how many worksheets they made within the chosen Branch. */
 
 const CREATOR_ROLES = [
-  { role: "HQ", allLabel: "All HQ" },
   { role: "Admin", allLabel: "All Admins" },
   { role: "Tutor", allLabel: "All Tutors" },
 ];
 
-// One account per person and branch: "Admin Office" exists in every branch. HQ accounts have no branch.
+// One account per person and branch: "Admin Office" exists in every branch.
 function creatorKey(worksheet) {
   const { name, role } = worksheet.creator;
-  return role === "HQ" ? `${role}|${name}` : `${role}|${name}|${worksheet.branchId}`;
+  return `${role}|${name}|${worksheet.branchId}`;
 }
 
 function matchesCreator(worksheet) {

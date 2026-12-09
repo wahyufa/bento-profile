@@ -148,11 +148,12 @@ function longTime(seconds) {
 
 /* ---------- Header ---------- */
 
-// Production shows "name (role)". HQ also gets the creator's branch here: a sub-branch admin's
-// role reads "Admin" just like HQ's own admins, so the role alone doesn't say where it came from.
+// Production shows "name (role)". HQ also gets the creator's branch, since "Admin" alone doesn't
+// say which branch made it. A sub-branch sees "HQ" for HQ's worksheets (creatorRoleLabel).
 function creatorText() {
-  const { name, role } = WORKSHEET.creator;
-  return IS_HQ && role !== "HQ" ? `${name} (${role} · ${branchName(WORKSHEET.branchId)})` : `${name} (${role})`;
+  const { name } = WORKSHEET.creator;
+  const role = creatorRoleLabel(WORKSHEET, IS_HQ);
+  return IS_HQ ? `${name} (${role} · ${branchName(WORKSHEET.branchId)})` : `${name} (${role})`;
 }
 
 // Production writes this line in lower case and always plural: "20 students (3 branches, …)".

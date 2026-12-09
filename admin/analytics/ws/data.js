@@ -1,4 +1,6 @@
+// HQ is a branch too ("DEMO HQ"), as in production. There is no separate "HQ" creator role.
 const BRANCHES = [
+  { id: "hq", name: "DEMO HQ" },
   { id: "tampines", name: "Tampines" },
   { id: "jurong", name: "Jurong East" },
   { id: "bishan", name: "Bishan" },
@@ -7,6 +9,7 @@ const BRANCHES = [
 // Class teacher per branch. Class names repeat across branches (e.g. TOEIC-1), so the branch is
 // part of the key. A tutor's own class lists that tutor as its teacher.
 const CLASS_TEACHERS = {
+  hq: { "P4Math-HQ": "Eunice Phua" },
   tampines: { "S2Math-A": "Lim Hui Min", "P3A": "Nurul Aini", "TOEIC-1": "Siti Rahman", "TOEIC-2": "Minh Hieu", "P4Math-A": "Kelvin Tay" },
   jurong: { "S1Sci-A": "Farah Ismail", "P2Math-A": "Joshua Lee", "TOEIC-2": "Wei Ling Tan", "TOEIC-3": "Wei Ling Tan", "S1Sci-B": "Farah Ismail", "P4Sci-A": "Priya Nair", "P4Math-B": "Ong Bee Lian" },
   bishan: { "P1Eng-A": "Grace Tan", "TOEIC-1": "Siti Rahman", "P1Eng-B": "Grace Tan" },
@@ -172,27 +175,28 @@ const WORKSHEETS = [
     date: "2026-08-16",
   },
   {
-    // HQ-created and assigned to two sub-branches. branchId stays the first assigned branch
-    // for older pages; branchIds lists every branch the worksheet is assigned to.
+    // Made at HQ and assigned to its own branch plus two sub-branches. branchId is the creator's
+    // branch; branchIds lists every branch the worksheet is assigned to.
     id: 10,
     name: "SGS Quarterly Assessment - P4 Maths",
     subject: "Primary 4 Maths",
-    branchId: "tampines",
-    branchIds: ["tampines", "jurong"],
-    creator: { name: "HQ Curriculum Team", role: "HQ" },
+    branchId: "hq",
+    branchIds: ["hq", "tampines", "jurong"],
+    creator: { name: "HQ Curriculum Team", role: "Admin" },
     isExam: true,
-    completed: 5,
-    total: 9,
-    avgScore: 76,
-    assigned: { students: 9, classes: 2, teachers: 2 },
+    completed: 6,
+    total: 11,
+    avgScore: 78,
+    assigned: { students: 11, classes: 3, teachers: 3 },
     date: "2026-08-15",
   },
   {
     id: 11,
     name: "SGS Quarterly Assessment - S1 Science",
     subject: "Secondary 1 Science",
-    branchId: "jurong",
-    creator: { name: "HQ Curriculum Team", role: "HQ" },
+    branchId: "hq",
+    branchIds: ["jurong"],
+    creator: { name: "HQ Curriculum Team", role: "Admin" },
     isExam: true,
     completed: 2,
     total: 4,
@@ -204,8 +208,9 @@ const WORKSHEETS = [
     id: 12,
     name: "SGS Quarterly Assessment - P1 English",
     subject: "Primary 1 English",
-    branchId: "bishan",
-    creator: { name: "HQ Curriculum Team", role: "HQ" },
+    branchId: "hq",
+    branchIds: ["bishan"],
+    creator: { name: "HQ Curriculum Team", role: "Admin" },
     isExam: true,
     completed: 2,
     total: 3,
@@ -303,27 +308,28 @@ const STUDENT_RESULTS = {
     { name: "Hieu Nguyen", class: "TOEIC-2", status: "Completed", score: 78, timeSpent: "22 min", timeSpentSeconds: 1320, date: "2026-08-16" },
   ],
   10: [
-    { name: "Wong Jia Hui", class: "P4Math-A", status: "Completed", score: 85, timeSpent: "28 min", timeSpentSeconds: 1680, date: "2026-08-15" },
-    { name: "Rashid Iskandar", class: "P4Math-A", status: "Completed", score: 70, timeSpent: "33 min", timeSpentSeconds: 1980, date: "2026-08-15" },
-    { name: "Chen Mei Ling", class: "P4Math-A", status: "Completed", score: 92, timeSpent: "24 min", timeSpentSeconds: 1440, date: "2026-08-16" },
-    { name: "Aditya Kumar", class: "P4Math-A", status: "In Progress", score: null, timeSpent: "11 min", timeSpentSeconds: 660, date: null },
-    { name: "Nur Insyirah", class: "P4Math-A", status: "Not Started", score: null, timeSpent: null, timeSpentSeconds: 0, date: null },
-    // Students without branchId belong to the worksheet's branchId; these four are in Jurong East.
+    { name: "Wong Jia Hui", class: "P4Math-A", branchId: "tampines", status: "Completed", score: 85, timeSpent: "28 min", timeSpentSeconds: 1680, date: "2026-08-15" },
+    { name: "Rashid Iskandar", class: "P4Math-A", branchId: "tampines", status: "Completed", score: 70, timeSpent: "33 min", timeSpentSeconds: 1980, date: "2026-08-15" },
+    { name: "Chen Mei Ling", class: "P4Math-A", branchId: "tampines", status: "Completed", score: 92, timeSpent: "24 min", timeSpentSeconds: 1440, date: "2026-08-16" },
+    { name: "Aditya Kumar", class: "P4Math-A", branchId: "tampines", status: "In Progress", score: null, timeSpent: "11 min", timeSpentSeconds: 660, date: null },
+    { name: "Nur Insyirah", class: "P4Math-A", branchId: "tampines", status: "Not Started", score: null, timeSpent: null, timeSpentSeconds: 0, date: null },
     { name: "Tan Kai Xuan", class: "P4Math-B", branchId: "jurong", status: "Completed", score: 76, timeSpent: "31 min", timeSpentSeconds: 1860, date: "2026-08-16" },
     { name: "Nur Aqilah", class: "P4Math-B", branchId: "jurong", status: "Completed", score: 58, timeSpent: "36 min", timeSpentSeconds: 2160, date: "2026-08-17" },
     { name: "Lucas Wong", class: "P4Math-B", branchId: "jurong", status: "In Progress", score: null, timeSpent: "12 min", timeSpentSeconds: 720, date: null },
     { name: "Shreya Iyer", class: "P4Math-B", branchId: "jurong", status: "Not Started", score: null, timeSpent: null, timeSpentSeconds: 0, date: null },
+    { name: "Darren Teo", class: "P4Math-HQ", branchId: "hq", status: "Completed", score: 84, timeSpent: "25 min", timeSpentSeconds: 1500, date: "2026-08-16" },
+    { name: "Hana Yusof", class: "P4Math-HQ", branchId: "hq", status: "Not Started", score: null, timeSpent: null, timeSpentSeconds: 0, date: null },
   ],
   11: [
-    { name: "Farhan Hakim", class: "S1Sci-B", status: "Completed", score: 88, timeSpent: "26 min", timeSpentSeconds: 1560, date: "2026-08-14" },
-    { name: "Michelle Tan", class: "S1Sci-B", status: "Completed", score: 76, timeSpent: "30 min", timeSpentSeconds: 1800, date: "2026-08-15" },
-    { name: "Dhruv Malhotra", class: "S1Sci-B", status: "Not Started", score: null, timeSpent: null, timeSpentSeconds: 0, date: null },
-    { name: "Siti Nurhaliza", class: "S1Sci-B", status: "Not Started", score: null, timeSpent: null, timeSpentSeconds: 0, date: null },
+    { name: "Farhan Hakim", class: "S1Sci-B", branchId: "jurong", status: "Completed", score: 88, timeSpent: "26 min", timeSpentSeconds: 1560, date: "2026-08-14" },
+    { name: "Michelle Tan", class: "S1Sci-B", branchId: "jurong", status: "Completed", score: 76, timeSpent: "30 min", timeSpentSeconds: 1800, date: "2026-08-15" },
+    { name: "Dhruv Malhotra", class: "S1Sci-B", branchId: "jurong", status: "Not Started", score: null, timeSpent: null, timeSpentSeconds: 0, date: null },
+    { name: "Siti Nurhaliza", class: "S1Sci-B", branchId: "jurong", status: "Not Started", score: null, timeSpent: null, timeSpentSeconds: 0, date: null },
   ],
   12: [
-    { name: "Ethan Wong", class: "P1Eng-B", status: "Completed", score: 95, timeSpent: "13 min", timeSpentSeconds: 780, date: "2026-08-13" },
-    { name: "Aaliyah Bte Rosli", class: "P1Eng-B", status: "Completed", score: 80, timeSpent: "17 min", timeSpentSeconds: 1020, date: "2026-08-14" },
-    { name: "Marcus Lee", class: "P1Eng-B", status: "In Progress", score: null, timeSpent: "6 min", timeSpentSeconds: 360, date: null },
+    { name: "Ethan Wong", class: "P1Eng-B", branchId: "bishan", status: "Completed", score: 95, timeSpent: "13 min", timeSpentSeconds: 780, date: "2026-08-13" },
+    { name: "Aaliyah Bte Rosli", class: "P1Eng-B", branchId: "bishan", status: "Completed", score: 80, timeSpent: "17 min", timeSpentSeconds: 1020, date: "2026-08-14" },
+    { name: "Marcus Lee", class: "P1Eng-B", branchId: "bishan", status: "In Progress", score: null, timeSpent: "6 min", timeSpentSeconds: 360, date: null },
   ],
   13: [
     { name: "Kai Zhi Wei", class: "P4Sci-A", status: "Completed", score: 60, timeSpent: "22 min", timeSpentSeconds: 1320, date: "2026-08-12" },
@@ -463,6 +469,13 @@ function branchName(branchId) {
 // Every branch a worksheet is assigned to — HQ worksheets can span several.
 function worksheetBranchIds(worksheet) {
   return worksheet.branchIds || [worksheet.branchId];
+}
+
+// Role text under the creator's name. HQ sees the real role. A sub-branch has no Branch column,
+// so a worksheet made at HQ is labelled "HQ" there to set it apart from the branch's own.
+function creatorRoleLabel(worksheet, isHq) {
+  if (!isHq && worksheet.branchId === "hq") return "HQ";
+  return worksheet.creator.role;
 }
 
 function studentBranchId(worksheet, student) {
