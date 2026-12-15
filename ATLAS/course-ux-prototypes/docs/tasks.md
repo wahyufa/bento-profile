@@ -424,3 +424,22 @@ Zhi: refine the redesign, build a full sample course (30–60 min) in the new UI
 - [ ] No login, so anyone with the link can send (more than once) and read the summary. Fine for an internal review.
 - [ ] After the review: export the table to CSV from the Supabase dashboard (Table Editor → course_feedback → Export).
 - [ ] The claude.ai sheet (https://claude.ai/artifact/NLniw6PEHsrNZTok6xjNuZ) is no longer needed. Delete it, or keep it unused.
+
+## Handover version for IT — `handover/` (15 Dec 2026)
+Zhi Chuen approved the new Courses UI/UX for production: send IT a version with no comparison to the old UI/UX. Validation comes from real users creating content after release, not from more prototype testing.
+- [x] `tools/build-clean.ps1 -Handover` builds `handover/` from the working files: `index.html` (courses), `course.html`, `lesson.html`, `admin.html` (authoring v3). `clean/` and the working files are unchanged.
+- [x] Locked to Enhanced: no Current / Enhanced switch, `?mode=old` ignored, no prototype bar (bar height set to 0), no "current layout" notes.
+- [x] Removed: team feedback form (course list strip, outline link, Course complete button, pop-up, `feedback.js`), admin AI demo player (`?demo=ai` does nothing; the AI flows stay), "Reset demo", "Compare: form-based · v2" links, toasts and notes that mention the prototype.
+- [x] Kept as features: rich-text lesson banner + Convert with AI, all AI flows, quality checks, Preview as learner, On page / Form switch, both sample courses.
+- [x] Fixed for `handover/`: sample course and admin covers resolve from `../assets/` (they were 404).
+- [x] Every handover rule must match or the build stops, so a source change cannot quietly leave prototype parts in.
+- [x] Tested on localhost (python server, port 5200): course list, course page and lesson with `?mode=old` stay Enhanced; lesson review starts; admin opens with no prototype bar, covers load, "Open learner view" goes to `lesson.html`; an admin title edit shows in the learner lesson (reverted afterwards); no horizontal scroll at 375px on all four pages. No console errors except the cover 404s, which are fixed.
+- [x] Course complete checked in `handover/lesson.html?course=cs`: quiz 5/5 → Finish course → Course complete shows Browse courses + Back to course (primary), no Give feedback anywhere, no console errors.
+- [x] Quiz gate (decided 15 Dec 2026): the course quiz opens only once every other lesson is complete. Changed in `atlas-lesson-blocks-prototype.html` (Enhanced only; Current keeps the production behaviour), so `clean/` and `handover/` both have it.
+  - Locked quiz: "Finish the lessons to unlock the quiz", "n of m lessons complete · k to go", the first 3 lessons still to do (each opens it), "and n more in the outline", "Continue with lesson n ›" and a disabled Start quiz. Bottom bar: "Finish the lessons first"; outline: "Quiz · Unlocks after the lessons". A deep link into the quiz shows the locked intro.
+  - A lesson with a review waiting to sync (offline) counts as complete. A learner who already passed the quiz is never locked out again.
+  - Tested in `handover/`: sample course locked at 0 and 6 of 7, opens at 7 of 7; Continue opens lesson 1; Digital Marketing locked at 0 of 12; 375px with no horizontal scroll (lesson rows stack on narrow screens). No console errors.
+- [ ] "Finish course ›" stays in the bottom bar after Course complete. Not changed; decide if it should hide or go back to the course page.
+- [ ] The code for the old layout (`renderOld`, `extLessonOld`, `renderGateOld`, admin `currentTab`) is still in the files but cannot be reached. Remove it by hand only if IT will read the source.
+- [ ] Not deployed. Push only when the user says it is final.
+- [ ] Send Zhi Chuen the reply (handover format, navigation until the Learn tab ships, pilot orgs, date).

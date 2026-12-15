@@ -443,6 +443,18 @@ details.disclosure .inner h4 { color: var(--ink); font-size: 14px; margin: 18px 
 .rv-fb.no { background: var(--accent-soft); }
 .rv-fb b { display: block; }
 .rv-actions { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 18px; }
+/* Quiz gate: shown on the quiz until every other lesson is complete */
+.qz-lock { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-soft); border-radius: 14px; padding: 14px 16px; }
+.qz-lock-ic { flex: none; width: 32px; height: 32px; border-radius: 10px; background: var(--surface); color: var(--accent-ink); display: grid; place-items: center; }
+.qz-lock b { display: block; font-size: 15px; line-height: 1.4; }
+.qz-lock p { font-size: 14px; color: var(--muted); line-height: 1.5; }
+.qz-left { list-style: none; padding: 0; display: grid; gap: 8px; margin-top: 14px; }
+.qz-left button { width: 100%; display: flex; justify-content: space-between; align-items: center; gap: 12px; text-align: left; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); padding: 10px 14px; font-size: 15px; line-height: 1.4; }
+.qz-left button:hover { border-color: var(--primary); }
+.qz-left small { flex: none; font-size: 13px; color: var(--muted); }
+.qz-left .more { font-size: 14px; color: var(--muted); padding: 2px 4px; }
+@media (max-width: 480px) { .qz-left button { flex-direction: column; align-items: flex-start; gap: 2px; } }
+.rv-actions .btn[disabled] { opacity: .55; cursor: not-allowed; display: inline-flex; gap: 6px; align-items: center; }
 .rv-skel { display: grid; gap: 12px; margin: 6px 0 4px; }
 .rv-skel i { display: block; height: 46px; border-radius: 14px; background: linear-gradient(90deg, var(--line), var(--bg), var(--line)); background-size: 200% 100%; animation: shimmer 1.2s linear infinite; }
 .rv-skel i:first-child { height: 26px; width: 70%; }
@@ -2296,7 +2308,7 @@ body.jen-open .jen-panel { transform: none; visibility: visible; transition: tra
       var li = make('li', 'ol-item' + (cur ? ' cur' : '') + (done ? ' done' : ''));
       var b = make('button'); b.type = 'button'; b.dataset.go = String(i);
       if (cur) b.setAttribute('aria-current', 'page');
-      var detail = c.type + ' · ' + minsOf(c) + (done ? ' · Done' : (isPending(i) ? ' · Review pending' : (cur ? (i === QUIZ_IDX ? ' · Pass to finish' : (hasReview(i) ? ' · Review to complete' : '')) : ''))) + (isBookmarked(i) ? ' · Bookmarked' : '');
+      var detail = c.type + ' · ' + minsOf(c) + (done ? ' · Done' : (isPending(i) ? ' · Review pending' : (i === QUIZ_IDX && quizLocked() ? ' · Unlocks after the lessons' : cur ? (i === QUIZ_IDX ? ' · Pass to finish' :(hasReview(i) ? ' · Review to complete' : '')) : ''))) + (isBookmarked(i) ? ' · Bookmarked' : '');
       b.innerHTML = '<span class="ol-status" aria-hidden="true"></span><span class="ol-text"><span class="ol-name">' + esc(c.title) + '</span><small>' + esc(detail) + '</small></span>';
       li.appendChild(b);
 
@@ -2506,6 +2518,7 @@ body.jen-open .jen-panel { transform: none; visibility: visible; transition: tra
       // The quiz ends the course, so Next becomes "Finish course".
       if (state.mode === 'old') n.innerHTML = 'Finish Course';
       else if (isDone(l)) n.innerHTML = 'Finish course ›';
+      else if (quizLocked()) { n.innerHTML = LOCK + 'Finish the lessons first'; n.classList.add('locked'); }
       else { n.innerHTML = LOCK + 'Pass the quiz to finish'; n.classList.add('locked'); }
     }
     else if (state.mode === 'new' && !isDone(l) && !isPending(l) && hasReview(l)) { n.innerHTML = LOCK + 'Take the review to continue'; n.classList.add('locked'); }
@@ -2762,10 +2775,39 @@ body.jen-open .jen-panel { transform: none; visibility: visible; transition: tra
     return '<article class="persona"><header><div class="av" aria-hidden="true">A</div><div><small>Persona 1</small><b>Customer A</b></div></header><dl>' + dl + '</dl></article>';
   }
 
+  // ---------- Quiz gate: the course quiz opens once every other lesson is complete ----------
+  // A lesson whose review is waiting to sync (offline) counts as complete. A learner who already
+  // passed the quiz is never locked out again, even if lesson progress is later cleared.
+  function lessonsLeft() {
+    var left = [];
+    COURSE.forEach(function (c, i) { if (i !== QUIZ_IDX && !isDone(i) && !isPending(i)) left.push(i); });
+    return left;
+  }
+  function quizLocked() { return state.mode === 'new' && !isDone(QUIZ_IDX) && lessonsLeft().length > 0; }
+
+  function quizLockedIntro() {
+    var left = lessonsLeft(), total = COURSE.length - 1, shown = left.slice(0, 3);
+    var h = '<div class="qz-lock" role="status"><div class="qz-lock-ic">' + LOCK + '</div><div><b>Finish the lessons to unlock the quiz</b>' +
+      '<p>' + (total - left.length) + ' of ' + total + ' lessons complete · ' + left.length + ' to go</p></div></div>';
+    h += '<ul class="qz-left">' + shown.map(function (i) {
+      return '<li><button type="button" data-go="' + i + '"><span>' + esc(COURSE[i].title) + '</span><small>' + esc(COURSE[i].type + ' · ' + minsOf(COURSE[i])) + '</small></button></li>';
+    }).join('') + (left.length > shown.length ? '<li class="more">and ' + (left.length - shown.length) + ' more in the outline</li>' : '') + '</ul>';
+    h += '<div class="rv-actions"><button class="btn primary" type="button" data-go="' + left[0] + '">Continue with lesson ' + (left[0] + 1) + ' ›</button>' +
+      '<button class="btn" type="button" disabled aria-disabled="true">' + LOCK + 'Start quiz</button></div>';
+    return h;
+  }
+
   function renderQuiz() {
     var root = $('#quizRoot'); if (!root) return;
     var qs = FINAL_QUIZ, n = qs.length, h = '';
 
+    if (quiz.phase !== 'intro' && quizLocked()) quiz.phase = 'intro';   // e.g. a deep link into the quiz
+    if (quiz.phase === 'intro' && quizLocked()) {
+      h += '<div class="rv-head"><div class="rv-ic">' + QUIZ_ICON + '</div><div><h2 class="qz-title" id="qzH" tabindex="-1">Course quiz</h2><p>' + n + ' scenario questions · about 5 minutes · pass mark ' + QUIZ_PASS + '% (' + quizNeeded() + ' of ' + n + ')</p></div></div>';
+      root.innerHTML = h + quizLockedIntro();
+      jenRefresh();
+      return;
+    }
     if (quiz.phase === 'intro') {
       var before = isDone(QUIZ_IDX);
       h += '<div class="rv-head"><div class="rv-ic">' + QUIZ_ICON + '</div><div><h2 class="qz-title" id="qzH" tabindex="-1">Course quiz</h2><p>' + n + ' scenario questions · about 5 minutes · pass mark ' + QUIZ_PASS + '% (' + quizNeeded() + ' of ' + n + ')</p></div></div>';
@@ -2815,7 +2857,7 @@ body.jen-open .jen-panel { transform: none; visibility: visible; transition: tra
 
   function quizAction(a) {
     var n = FINAL_QUIZ.length, focus = '#qzQ';
-    if (a === 'start') { quiz = { phase: 'q', idx: 0, answers: [] }; }
+    if (a === 'start') { if (quizLocked()) return; quiz = { phase: 'q', idx: 0, answers: [] }; }
     else if (a === 'back') { if (quiz.idx > 0) quiz.idx--; }
     else if (a === 'next') { if (quiz.idx + 1 < n) quiz.idx++; else { quiz.phase = 'review'; focus = '#qzH'; } }
     else if (a === 'submit') {
@@ -2835,7 +2877,7 @@ body.jen-open .jen-panel { transform: none; visibility: visible; transition: tra
     if (state.mode === 'old') { toast('Finish Course (as in production)'); return; }
     if (isDone(QUIZ_IDX)) { quizAction('finish'); return; }
     var r = $('#quizRoot'); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    toast('Pass the quiz to finish the course');
+    toast(quizLocked() ? 'Finish the other lessons to unlock the quiz' : 'Pass the quiz to finish the course');
   }
 
   // ---- Current (production) quiz: all questions on one page, one Submit button, score only ----
