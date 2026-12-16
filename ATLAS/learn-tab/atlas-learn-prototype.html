@@ -1,0 +1,985 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ATLAS Learn Tab Prototype</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Design tokens: the same as the Courses prototypes (taken from demo.atlaslearn.ai) */
+:root {
+  --navy: #31425D;
+  --primary: #0D719A;
+  --primary-ink: #0A5A7B;
+  --primary-soft: #E6F2F7;
+  --bg: #F6F7F9;
+  --surface: #FFFFFF;
+  --ink: #171A26;
+  --muted: #5B6475;
+  --line: #E1E5EB;
+  --accent: #F5A623;
+  --accent-ink: #8A5600;
+  --accent-soft: #FEF4E1;
+  --green: #1E8A5A;
+  --green-soft: #E3F4EC;
+  --red: #B42318;
+  --red-soft: #FDECEA;
+  /* One colour per activity type, used only for the small type marker */
+  --k-course: #0D719A;  --k-course-soft: #E6F2F7;
+  --k-pals: #6B4FBB;    --k-pals-soft: #EFEBFA;
+  --k-cbl: #C2410C;     --k-cbl-soft: #FDEEE6;
+  --k-assess: #1E8A5A;  --k-assess-soft: #E3F4EC;
+  --radius-sm: 10px;
+  --radius: 16px;
+  --radius-lg: 22px;
+  --font: "Montserrat", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 88px; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.6; }
+h1, h2, h3, h4, p, ul, ol { margin: 0; }
+ul, ol { padding: 0; list-style: none; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; }
+a { color: inherit; }
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; border-radius: 6px; }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition: none !important; animation: none !important; } }
+
+/* ---------- Prototype controls (not part of the design) ---------- */
+/* Not sticky: only the app bar stays on screen, so the page keeps its height while scrolling */
+.proto { min-height: 48px; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; padding: 6px 20px; background: #FFF8E6; border-bottom: 1px dashed var(--accent); font-size: 13px; }
+.proto > b { color: var(--accent-ink); font-weight: 600; }
+.proto label { display: inline-flex; align-items: center; gap: 8px; color: var(--accent-ink); font-weight: 500; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); overflow: hidden; }
+.seg button { border: 0; background: none; padding: 5px 12px; font-size: 13px; font-weight: 500; }
+.seg button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+
+/* ---------- App bar ---------- */
+.appbar { position: sticky; top: 0; z-index: 80; background: var(--surface); border-bottom: 1px solid var(--line); }
+.appbar .in { height: 64px; display: flex; align-items: center; gap: 32px; padding: 0 24px; }
+.logo { display: flex; align-items: center; text-decoration: none; }
+.logo img { height: 42px; width: auto; display: block; }
+.appnav { display: flex; gap: 32px; margin: 0 auto; }
+.appnav a { text-decoration: none; color: var(--muted); font-weight: 500; font-size: 15px; padding: 20px 2px 18px; border-bottom: 3px solid transparent; white-space: nowrap; }
+.appnav a[aria-current="page"] { color: var(--primary); font-weight: 600; border-bottom-color: var(--accent); }
+.appright { display: flex; align-items: center; gap: 14px; }
+.avatar { width: 34px; height: 34px; border-radius: 50%; background: #1FB6D6; color: #fff; display: grid; place-items: center; font-weight: 600; font-size: 14px; }
+.bell { position: relative; color: var(--primary); display: grid; }
+.bell b { position: absolute; top: -6px; right: -8px; background: var(--accent); color: #fff; font-size: 10px; border-radius: 8px; padding: 0 5px; line-height: 16px; }
+.today-note { max-width: 1160px; margin: 40px auto; padding: 0 20px; }
+.today-note div { background: var(--surface); border-radius: var(--radius-lg); padding: 28px; display: grid; gap: 10px; max-width: 640px; }
+
+/* ---------- Shared ---------- */
+.page { max-width: 1160px; margin: 0 auto; padding: 28px 20px 120px; }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; border: 1px solid var(--line); background: var(--surface); border-radius: 12px; padding: 10px 18px; font-weight: 600; font-size: 14.5px; text-decoration: none; white-space: nowrap; }
+.btn:hover { border-color: var(--primary); }
+.btn.primary { background: var(--primary); border-color: var(--primary); color: #fff; }
+.btn.primary:hover { background: var(--primary-ink); }
+.link { background: none; border: 0; padding: 0; color: var(--primary-ink); font-weight: 600; font-size: 14px; text-decoration: none; }
+.link:hover { text-decoration: underline; }
+.sec-title { font-size: 21px; font-weight: 700; line-height: 1.3; display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.sec-sub { color: var(--muted); font-size: 14.5px; margin-top: 2px; }
+.bar { height: 8px; background: var(--line); border-radius: 999px; overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--green); border-radius: 999px; }
+.muted { color: var(--muted); }
+.toast { position: fixed; left: 50%; bottom: 24px; transform: translate(-50%, 20px); background: var(--navy); color: #fff; border-radius: 12px; padding: 10px 18px; font-size: 14px; opacity: 0; pointer-events: none; transition: .25s; z-index: 200; max-width: calc(100vw - 32px); }
+.toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Activity type marker */
+.kind { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 600; }
+.kind i { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; flex: none; }
+.k-Course { color: var(--k-course); } .k-Course i { background: var(--k-course-soft); }
+.k-PALS { color: var(--k-pals); } .k-PALS i { background: var(--k-pals-soft); }
+.k-CBL { color: var(--k-cbl); } .k-CBL i { background: var(--k-cbl-soft); }
+.k-Assessment { color: var(--k-assess); } .k-Assessment i { background: var(--k-assess-soft); }
+
+/* Status pill */
+.st { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; border-radius: 999px; padding: 1px 10px; line-height: 1.7; white-space: nowrap; }
+.st.done { background: var(--green-soft); color: #176B45; }
+.st.prog { background: var(--primary-soft); color: var(--primary-ink); }
+.st.todo { background: var(--accent-soft); color: var(--accent-ink); }
+.st.later { background: var(--bg); color: var(--muted); }
+.st.avail { background: var(--bg); color: var(--muted); }
+.due { font-size: 13px; font-weight: 600; color: var(--muted); }
+.due.soon { color: var(--red); }
+
+.eyebrow { font-size: 12px; font-weight: 600; letter-spacing: .07em; text-transform: uppercase; color: var(--primary-ink); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+
+/* ---------- Pathway: Up next, no-role note ---------- */
+.next-up { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); font-size: 14.5px; }
+.next-up .lbl { font-weight: 600; color: var(--muted); }
+.next-up a.item-link { font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+.next-up a.item-link:hover { text-decoration: underline; }
+.no-role { display: flex; gap: 12px; align-items: flex-start; background: var(--accent-soft); border-radius: 14px; padding: 12px 16px; margin-top: 14px; font-size: 14.5px; }
+.no-role b { display: block; }
+
+
+/* Rows (category pathway list, search results) */
+.rows { display: grid; }
+.rows a { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 14px; align-items: center; padding: 10px 12px; border-radius: 12px; text-decoration: none; }
+.rows a:hover { background: var(--bg); }
+.rows .t { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.rows .s { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; font-size: 12.5px; color: var(--muted); }
+
+/* ---------- Search ---------- */
+.search { position: relative; flex: 1 1 240px; max-width: 360px; margin-left: auto; }
+.search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+.search input { width: 100%; padding: 9px 14px 9px 38px; border: 1.5px solid var(--line); border-radius: 12px; background: var(--surface); font-size: 15px; }
+.search input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-soft); }
+
+/* ---------- Sections and cards ---------- */
+.type-sec { margin-top: 26px; }
+.type-sec.tabbed { margin-top: 0; }
+.type-sec > header { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px; }
+.item { position: relative; background: var(--surface); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(23,26,38,.05); padding: 16px 18px; display: grid; gap: 8px; align-content: start; transition: box-shadow .15s, transform .15s; }
+.item:hover { box-shadow: 0 8px 24px rgba(23,26,38,.10); transform: translateY(-1px); }
+.item .ih { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.item h3 { font-size: 16.5px; line-height: 1.35; font-weight: 700; }
+.item h3 a { text-decoration: none; }
+.item h3 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius); }   /* the whole card is the link */
+.item .meta { font-size: 13px; color: var(--muted); }
+.item .pr { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; }
+.item .pr .row { display: flex; justify-content: space-between; }
+.item .foot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; min-height: 22px; }
+.item .src { font-size: 12.5px; color: var(--muted); }
+.empty { text-align: center; background: var(--surface); border: 1.5px dashed var(--line); border-radius: var(--radius-lg); padding: 36px 24px; display: grid; gap: 8px; justify-items: center; }
+.empty h3 { font-size: 17px; }
+.empty p { color: var(--muted); max-width: 46ch; font-size: 15px; }
+
+/* ==========================================================================
+   TABS LAYOUT (proposed): one focal block, then the pathway; each type on its own tab
+   ========================================================================== */
+.learn-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 18px; }
+.learn-head h1 { font-size: 30px; line-height: 1.2; font-weight: 700; }
+.learn-head p { color: var(--muted); font-size: 15px; }
+.learn-head .search { margin-left: 0; flex: 0 1 340px; }
+.oq-row { display: flex; gap: 8px; flex-wrap: wrap; margin: -14px 0 18px; }
+
+/* The focal block: what to do now */
+.hero { display: grid; grid-template-columns: minmax(0, 1fr) 300px; background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 1px 3px rgba(23,26,38,.08); overflow: hidden; margin-bottom: 40px; }
+.hero .main { display: grid; grid-template-columns: 220px minmax(0, 1fr); }
+.hero .main .cover { position: relative; min-height: 220px; background: linear-gradient(135deg, #0f3b4c, #0D719A); }
+.hero .main .cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.hero .main .cover.illu { background: var(--k-course-soft); }
+.hero .main .cover.illu.k-PALS { background: var(--k-pals-soft); }
+.hero .main .cover.illu.k-CBL { background: var(--k-cbl-soft); }
+.hero .main .cover.illu.k-Assessment { background: var(--k-assess-soft); }
+.hero .main .cover.illu img { object-fit: contain; padding: 30px; }
+.hero .main .body { padding: 26px 28px; display: grid; gap: 10px; align-content: center; }
+.hero h2 { font-size: 24px; line-height: 1.25; font-weight: 700; }
+.hero .row { display: flex; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 600; }
+.hero .cta { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 4px; }
+.hero .cta .btn { padding: 12px 26px; font-size: 15px; }
+.hero .cta small { font-size: 13px; }
+.hero .due-col { border-left: 1px solid var(--line); padding: 24px 22px; display: grid; align-content: start; gap: 6px; }
+.hero .due-col h3 { font-size: 13px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.hero .due-col a { display: grid; gap: 1px; text-decoration: none; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.hero .due-col a:last-of-type { border-bottom: 0; }
+.hero .due-col a:hover .t { text-decoration: underline; }
+.hero .due-col .t { font-weight: 600; font-size: 14.5px; line-height: 1.35; }
+.hero .due-col .s { font-size: 12.5px; color: var(--muted); }
+
+/* Section heading inside "For you" */
+.block { margin-bottom: 40px; }
+.block-h { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+.block-h h2 { font-size: 20px; font-weight: 700; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.block-h p { color: var(--muted); font-size: 14px; }
+
+/* Compact pathway: one progress line and a stepper */
+.pathcard { background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 1px 2px rgba(23,26,38,.05); padding: 22px 24px; }
+.pathcard .top-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; flex-wrap: wrap; font-size: 14px; }
+.pathcard .top-row b { font-size: 16px; }
+.pathcard .bar { margin: 10px 0 20px; }
+.stepper { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); position: relative; }
+.stepper li { position: relative; display: grid; justify-items: center; text-align: center; gap: 6px; padding: 0 4px; }
+.stepper li::before { content: ""; position: absolute; top: 10px; left: -50%; right: 50%; height: 2px; background: var(--line); }
+.stepper li:first-child::before { display: none; }
+.stepper li.done::before, .stepper li.now::before { background: var(--green); }
+.stepper .dot { position: relative; z-index: 1; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); border: 2px solid var(--line); color: var(--muted); }
+.stepper li.done .dot { background: var(--green); border-color: var(--green); color: #fff; }
+.stepper li.now .dot { border-color: var(--primary); box-shadow: 0 0 0 4px var(--primary-soft); }
+.stepper li.now .dot::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--primary); }
+.stepper span { font-size: 13px; line-height: 1.35; color: var(--muted); }
+.stepper li.now span { color: var(--ink); font-weight: 600; }
+.stepper small { display: block; font-size: 12px; color: var(--muted); font-weight: 500; }
+.pathcard .next-up { margin-top: 20px; }
+
+/* Skill rows */
+.skillrows { background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 1px 2px rgba(23,26,38,.05); padding: 6px; }
+.skillrow + .skillrow { border-top: 1px solid var(--line); }
+.skillrow > button { width: 100%; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr) 90px 20px; gap: 6px 18px; align-items: center; text-align: left; background: none; border: 0; border-radius: 12px; padding: 12px 14px; }
+.skillrow > button:hover { background: var(--bg); }
+.skillrow b { font-size: 15px; }
+.skillrow b small { display: block; font-size: 12.5px; font-weight: 500; color: var(--muted); }
+.skillrow .cnt { font-size: 13px; font-weight: 600; color: var(--muted); text-align: right; }
+.skillrow .chev { transition: transform .2s; color: var(--muted); }
+.skillrow > button[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.skillrow .rows { padding: 0 6px 8px; }
+
+/* ==========================================================================
+   TYPE TABS: each type has its own card, the status words stay the same (L-06)
+   ========================================================================== */
+.tgroup { margin-top: 44px; }
+.tgroup:first-child { margin-top: 8px; }
+.tgroup > h2 { font-size: 19px; font-weight: 700; margin-bottom: 16px; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.tgroup > h2 > span { font-size: 13px; font-weight: 700; color: var(--muted); background: var(--surface); border-radius: 999px; padding: 1px 10px; box-shadow: 0 1px 2px rgba(23,26,38,.06); }
+.tdone { margin-top: 44px; background: var(--surface); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(23,26,38,.05); }
+.tdone summary { cursor: pointer; padding: 14px 18px; font-weight: 600; font-size: 14.5px; list-style: none; display: flex; justify-content: space-between; align-items: center; }
+.tdone summary::-webkit-details-marker { display: none; }
+.tdone summary::after { content: "Show"; font-size: 13px; color: var(--primary-ink); }
+.tdone[open] summary::after { content: "Hide"; }
+.tdone .rows { padding: 0 6px 8px; }
+.st-note { font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; }
+
+/* Courses: cover cards, like the All courses page in the Courses handover */
+.cgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }   /* at most 3 courses per row */
+.ccard { position: relative; background: var(--surface); border-radius: var(--radius-lg); overflow: hidden; box-shadow: 0 1px 2px rgba(23,26,38,.05); display: flex; flex-direction: column; transition: box-shadow .15s, transform .15s; }
+.ccard:hover { box-shadow: 0 10px 28px rgba(23,26,38,.12); transform: translateY(-2px); }
+.ccard .thumb { position: relative; aspect-ratio: 16 / 7; display: flex; align-items: flex-end; padding: 12px 14px; color: #fff; font-size: 12px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.ccard .thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.ccard .thumb .st { position: absolute; top: 12px; left: 12px; box-shadow: 0 1px 3px rgba(0,0,0,.15); }
+.ccard .thumb .st.later, .ccard .thumb .st.avail { background: #fff; }
+.ccard .body { padding: 16px 18px 18px; display: grid; gap: 10px; flex: 1; align-content: start; }
+.ccard h4 { font-size: 17px; line-height: 1.3; font-weight: 700; }
+.ccard h4 a { text-decoration: none; }
+.ccard h4 a::after { content: ""; position: absolute; inset: 0; }   /* the whole card is the link */
+.ccard .facts { font-size: 13px; color: var(--muted); }
+.ccard .pr { display: grid; gap: 4px; font-size: 12.5px; font-weight: 600; }
+.ccard .pr .row { display: flex; justify-content: space-between; }
+.ccard .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
+.ccard .foot .btn { padding: 8px 18px; font-size: 14px; }
+
+/* PALS: compact rows, grouped by skill category */
+.plist { background: var(--surface); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(23,26,38,.05); padding: 6px; }
+.plist + .plist { margin-top: 12px; }
+.plist h4 { font-size: 14.5px; font-weight: 700; padding: 10px 12px 4px; display: flex; gap: 8px; align-items: baseline; }
+.plist h4 span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
+.plist .rows a + a { border-top: 1px solid var(--line); border-radius: 0; }
+.pcols { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start; }
+.pcols .plist + .plist { margin-top: 0; }
+
+/* CBL: scenario cards */
+.bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.bcard { position: relative; background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 1px 2px rgba(23,26,38,.05); padding: 18px 20px; display: grid; gap: 12px; align-content: start; transition: box-shadow .15s, transform .15s; }
+.bcard:hover { box-shadow: 0 10px 28px rgba(23,26,38,.12); transform: translateY(-2px); }
+.bcard .who { display: flex; gap: 12px; align-items: center; }
+.bcard .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--k-cbl-soft); color: var(--k-cbl); font-weight: 700; font-size: 15px; flex: none; }
+.bcard .who small { display: block; font-size: 12.5px; color: var(--muted); }
+.bcard .who b { font-size: 14px; }
+.bcard .who .st { margin-left: auto; }
+.bcard h4 { font-size: 17px; line-height: 1.3; font-weight: 700; }
+.bcard h4 a { text-decoration: none; }
+.bcard h4 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.bcard blockquote { margin: 0; padding: 10px 14px; background: var(--bg); border-radius: 12px; font-size: 14px; line-height: 1.5; color: var(--ink); }
+.bcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; color: var(--muted); }
+.bcard .foot b { color: var(--ink); }
+.bcard .foot .btn { padding: 8px 18px; font-size: 14px; }
+
+/* Assessments: a table */
+.atable { width: 100%; table-layout: fixed; border-collapse: separate; border-spacing: 0; background: var(--surface); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(23,26,38,.05); overflow: hidden; font-size: 14px; }
+.atable th { text-align: left; font-size: 12px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.atable td { padding: 14px 16px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.atable tr:last-child td { border-bottom: 0; }
+.atable td:first-child b { display: block; font-size: 15px; }
+.atable td:first-child small { color: var(--muted); font-size: 12.5px; }
+.atable td:last-child { text-align: right; white-space: nowrap; }
+.atable .btn { padding: 7px 16px; font-size: 13.5px; }
+
+/* ---- Learn tabs: a segmented control ---- */
+.lpills { display: inline-flex; gap: 4px; padding: 5px; background: var(--surface); border-radius: 999px; box-shadow: 0 1px 3px rgba(23,26,38,.08); margin-bottom: 32px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.lpills::-webkit-scrollbar { display: none; }
+.lpill { flex: none; display: inline-flex; align-items: center; gap: 8px; border: 0; background: none; border-radius: 999px; padding: 9px 16px 9px 12px; font-size: 14.5px; font-weight: 600; color: var(--ink); }
+.lpill:hover { background: var(--bg); }
+.lpill i { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--k-course-soft); color: var(--k-course); }
+.lpill i.k-PALS { background: var(--k-pals-soft); color: var(--k-pals); }
+.lpill i.k-CBL { background: var(--k-cbl-soft); color: var(--k-cbl); }
+.lpill i.k-Assessment { background: var(--k-assess-soft); color: var(--k-assess); }
+.lpill i.k-foryou { background: var(--accent-soft); color: var(--accent-ink); }
+.lpill i svg { width: 15px; height: 15px; }
+.lpill em { font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--muted); }
+.lpill[aria-selected="true"] { background: var(--navy); color: #fff; }
+.lpill[aria-selected="true"] em { color: rgba(255,255,255,.75); }
+.lpill[aria-selected="true"] i { background: rgba(255,255,255,.16); color: #fff; }
+
+
+/* ---------- Responsive ---------- */
+@media (max-width: 860px) {
+  .appbar .in { justify-content: space-between; gap: 12px; }
+  .appbar .in .appnav { display: none; }
+  .appnav.m { display: flex; margin: 0; gap: 0; border-top: 1px solid var(--line); overflow-x: auto; scrollbar-width: none; }
+  .appnav.m a { flex: 1 0 auto; text-align: center; padding: 10px 8px 9px; font-size: 14px; }
+  html { scroll-padding-top: 130px; }
+  .hero { grid-template-columns: minmax(0, 1fr); }
+  .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hero .due-col { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; margin: 0 24px 22px; }
+}
+@media (min-width: 861px) { .appnav.m { display: none; } }
+@media (max-width: 640px) {
+  .proto { padding: 6px 12px; }
+  .appbar .in { padding: 0 16px; }
+  .learn-head { flex-direction: column; align-items: stretch; }
+  .learn-head .search { max-width: none; flex: none; }
+  .hero .main { grid-template-columns: minmax(0, 1fr); }
+  .hero .main .cover { height: 130px; min-height: 0; }
+  .hero .main .body { padding: 18px 16px 20px; }
+  .hero .main .cta .btn { width: 100%; }
+  .hero .due-col { margin: 0 16px 18px; }
+  .stepper li span { display: none; }
+  .stepper li.now span { display: block; }
+  .skillrow > button { grid-template-columns: minmax(0, 1fr) auto; }
+  .skillrow .bar { grid-column: 1 / -1; grid-row: 2; }
+  .pcols { grid-template-columns: minmax(0, 1fr); }
+  .cgrid { grid-template-columns: minmax(0, 1fr); }
+  .atable thead { display: none; }
+  .atable, .atable tbody, .atable tr, .atable td { display: block; }
+  .atable colgroup { display: none; }
+  .atable tr { padding: 12px 16px; border-bottom: 1px solid var(--line); }
+  .atable tr:last-child { border-bottom: 0; }
+  .atable td { padding: 3px 0; border: 0; }
+  .atable td:last-child { text-align: left; padding-top: 8px; }
+  .atable td[data-l]::before { content: attr(data-l) ": "; color: var(--muted); font-size: 12.5px; }
+  .page { padding: 20px 12px 110px; }
+  .search { max-width: none; margin-left: 0; flex-basis: 100%; }
+  .grid { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+</head>
+<body>
+
+<!-- Prototype controls: compare the options in the requirements doc. Not part of the design. -->
+<div class="proto" aria-label="Prototype controls">
+  <b>Prototype</b>
+  <label>Top bar <span class="seg" role="group" aria-label="Top bar"><button type="button" data-set="nav" data-val="today">Today</button><button type="button" data-set="nav" data-val="learn">With Learn</button></span></label>
+  <label>Learner <span class="seg" role="group" aria-label="Learner"><button type="button" data-set="who" data-val="ayu">With role</button><button type="button" data-set="who" data-val="norole">No role</button><button type="button" data-set="who" data-val="new">New starter</button></span></label>
+  <label>Question markers <span class="seg" role="group" aria-label="Open question markers on the page"><button type="button" data-set="marks" data-val="off">Hide</button><button type="button" data-set="marks" data-val="on">Show</button></span></label>
+</div>
+
+<header class="appbar" id="appbar"></header>
+<main id="app"></main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<!-- Sample data shared with the Career Planner prototypes: roles, skills, paths and content -->
+<script src="../career-planner/assets/career-data.js"></script>
+<script>
+(function () {
+  'use strict';
+
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+  var toastTimer;
+  function toast(msg) { var t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(function () { t.classList.remove('show'); }, 2600); }
+
+  // ==========================================================================
+  // DATA
+  // The Career Planner admin saves its edits in this browser; read them when present so both
+  // prototypes show the same roles, paths and skills. Otherwise use the shared seed.
+  // ==========================================================================
+  var STORE = (function () {
+    try { var v = localStorage.getItem(CAREER.STORE_KEY); if (v) { var o = JSON.parse(v); if (o && o.paths && o.roles) return o; } } catch (e) { /* use the seed */ }
+    return CAREER.seed();
+  })();
+  var CONTENT = {}; CAREER.CONTENT.forEach(function (c) { CONTENT[c.id] = c; });
+  var SKILL_CAT = {}, CATS = {};
+  STORE.categories.forEach(function (k) { CATS[k.id] = k; k.skills.forEach(function (s) { SKILL_CAT[s.id] = k.id; }); });
+  function skillsOf(id) { var t = STORE.tags && STORE.tags[id]; return t ? t.map(function (x) { return x.s; }) : (CONTENT[id] ? CONTENT[id].skills : []); }
+  function catsOf(id) { var out = []; skillsOf(id).forEach(function (s) { var k = SKILL_CAT[s]; if (k && out.indexOf(k) === -1) out.push(k); }); return out; }
+
+  var KINDS = ['Course', 'PALS', 'CBL', 'Assessment'];
+  var KIND_ONE = { Course: 'Course', PALS: 'PALS course', CBL: 'CBL role-play', Assessment: 'Assessment' };
+  var KIND_MANY = { Course: 'Courses', PALS: 'PALS courses', CBL: 'CBL role-plays', Assessment: 'Assessments' };
+  var KIND_SUB = {
+    Course: 'Courses with lessons, imported (SCORM/xAPI) or built in ATLAS.',
+    PALS: 'Personalised adaptive courses that adjust to how you answer.',
+    CBL: 'Practise real conversations with an AI role-play partner.',
+    Assessment: 'Checks assigned to you or open to everyone.'
+  };
+  var ILLU = { Course: 'courses', PALS: 'pals', CBL: 'cbl', Assessment: 'assessments' };
+  var ICON = {
+    Course: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 016.5 17H20V3H6.5A2.5 2.5 0 004 5.5v14z"/><path d="M4 19.5A2.5 2.5 0 006.5 22H20v-5"/></svg>',
+    PALS: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 17l.8 2.2L22 20l-2.2.8L19 23l-.8-2.2L16 20l2.2-.8z"/></svg>',
+    CBL: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 01-2 2H8l-5 4V5a2 2 0 012-2h14a2 2 0 012 2z"/><path d="M8 9h8M8 13h5"/></svg>',
+    Assessment: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>'
+  };
+  var I = {
+    search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
+    bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>',
+    lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
+    check: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>'
+  };
+  var ASSETS = '../course-ux-prototypes/assets/';
+  // Customer Service Essentials is built for real in the Courses prototype (handover version)
+  var REAL = { c5: { page: '../course-ux-prototypes/handover/course.html?course=cs', resume: '../course-ux-prototypes/handover/lesson.html?course=cs&lesson=4', cover: ASSETS + 'courses/customer-service-cover.webp' } };
+
+  // "Today" for the sample dates
+  var TODAY = new Date(2026, 11, 15);
+  function daysTo(iso) { var p = iso.split('-'); return Math.round((new Date(+p[0], +p[1] - 1, +p[2]) - TODAY) / 86400000); }
+  function fmtDate(iso) { var p = iso.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' }); }
+  function dueText(iso) { var d = daysTo(iso); return d < 0 ? 'Overdue · ' + fmtDate(iso) : d === 0 ? 'Due today' : d === 1 ? 'Due tomorrow' : 'Due ' + fmtDate(iso) + ' · in ' + d + ' days'; }
+
+  // ==========================================================================
+  // LEARNERS (sample progress). Roles come from the Career Planner staff list.
+  //   s: done | prog   p: progress 0-1 (courses)   score: last or best score (CBL, assessments)
+  //   picks: items chosen in a Choose-from stage   assigned: extra items from Groups, with the group name
+  // ==========================================================================
+  var PEOPLE = {
+    ayu: { uid: 'u1', last: 'c5', lastNote: 'Lesson 4 of 8 · The moments that matter',
+      state: { c1: { s: 'done' }, c2: { s: 'done' }, c3: { s: 'done' }, c4: { s: 'done' }, a1: { s: 'done', score: 90 },
+        c5: { s: 'prog', p: 0.4 }, b1: { s: 'done', score: 82, tries: 2 }, p1: { s: 'done' }, p2: { s: 'prog' }, c8: { s: 'prog', p: 0.2 } },
+      picks: {},   // the Communication stage opens after Customer Experience; p1 and p2 were started on her own
+      due: { c5: '2026-12-20', b2: '2026-12-31', p8: '2027-01-09' },
+      assigned: { p8: 'Open Day volunteers' } },
+    norole: { uid: 'u21', last: 'c2', lastNote: 'Lesson 2 of 5',
+      state: { c1: { s: 'done' }, c2: { s: 'prog', p: 0.35 } },
+      picks: {},
+      due: { c2: '2026-12-26', c3: '2026-12-26', c4: '2026-12-26', a1: '2027-01-02' },
+      assigned: { p5: 'Front desk cover' } },
+    'new': { uid: 'u5', last: '', lastNote: '',
+      state: {}, picks: {}, due: {}, assigned: {} }
+  };
+
+  // ==========================================================================
+  // STATE (prototype controls + page state). Kept in the URL so a link opens the same view.
+  // ==========================================================================
+  var q0 = new URLSearchParams(location.search);
+  var S = {
+    nav: q0.get('nav') === 'today' ? 'today' : 'learn',
+    tab: KINDS.indexOf(q0.get('tab')) !== -1 ? q0.get('tab') : 'foryou',
+    who: PEOPLE[q0.get('who')] ? q0.get('who') : 'ayu',
+    cbl: true,   // CBL is on for the org in this prototype; kindsOn() still respects it (L-08)
+    marks: q0.get('marks') === 'on',                               // open question markers on the page
+    q: '', openCat: ''
+  };
+  function syncUrl() {
+    var p = new URLSearchParams();
+    if (S.nav === 'today') p.set('nav', 'today');
+    if (S.tab !== 'foryou') p.set('tab', S.tab);
+    if (S.who !== 'ayu') p.set('who', S.who);
+    if (S.marks) p.set('marks', 'on');
+    var qs = p.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
+  }
+  function kindsOn() { return KINDS.filter(function (k) { return k !== 'CBL' || S.cbl; }); }   // L-08: only types enabled for the org
+  function enabled(id) { return CONTENT[id] && kindsOn().indexOf(CONTENT[id].kind) !== -1; }
+
+  // ==========================================================================
+  // PLAN: the learner's paths in order (Career Planner model), with which stage is open
+  // ==========================================================================
+  function person() { var P = PEOPLE[S.who]; var u = STORE.staff.filter(function (x) { return x.id === P.uid; })[0] || {}; return { P: P, u: u, role: STORE.roles.filter(function (r) { return r.id === u.role; })[0] || null }; }
+  function stOf(id) { return PEOPLE[S.who].state[id] || null; }
+  function isDone(id) { var s = stOf(id); return !!(s && s.s === 'done'); }
+
+  function plan() {
+    var me = person(), out = [];
+    STORE.paths.forEach(function (p) {
+      if (!p.active) return;
+      var mine = p.type === 'foundation' || (p.type === 'role' && me.role && p.roles.indexOf(me.role.id) !== -1) || (p.type === 'growth' && me.u.nominated);
+      if (mine) out.push(p);
+    });
+    var order = { foundation: 0, role: 1, growth: 2 };
+    out.sort(function (a, b) { return order[a.type] - order[b.type]; });
+    var open = true, steps = [];
+    out.forEach(function (p) {
+      p.stages.forEach(function (st) {
+        var items = st.type === 'choose' ? (PEOPLE[S.who].picks[st.id] || []).slice() : st.items.map(function (x) { return x.c; });
+        items = items.filter(enabled);
+        var need = st.type === 'choose' ? st.n : items.length;
+        var doneN = items.filter(isDone).length;
+        var complete = need > 0 && doneN >= need;
+        var state = complete ? 'done' : (open ? 'now' : 'locked');
+        if (!complete) open = false;
+        steps.push({ path: p, stage: st, items: items, need: need, done: Math.min(doneN, need), state: state, toPick: st.type === 'choose' ? Math.max(0, st.n - items.length) : 0 });
+      });
+    });
+    return steps;
+  }
+  function planItems(steps) { var ids = []; steps.forEach(function (s) { s.items.forEach(function (id) { if (ids.indexOf(id) === -1) ids.push(id); }); }); return ids; }
+
+  // Status of any item for this learner: done, prog, todo (assigned or open in the plan), later (in a locked stage), avail
+  function status(id, steps) {
+    var s = stOf(id);
+    if (s && (s.s === 'done' || s.s === 'prog')) return s.s;
+    var P = PEOPLE[S.who];
+    if (P.assigned[id] || P.due[id]) return 'todo';
+    for (var i = 0; i < steps.length; i++) if (steps[i].items.indexOf(id) !== -1) return steps[i].state === 'locked' ? 'later' : 'todo';
+    return 'avail';
+  }
+  function source(id, steps) {
+    var P = PEOPLE[S.who];
+    if (P.assigned[id]) return 'Assigned · ' + P.assigned[id];
+    for (var i = 0; i < steps.length; i++) if (steps[i].items.indexOf(id) !== -1) return 'In your plan · ' + steps[i].stage.name;
+    var s = stOf(id); if (s) return 'Started by you';
+    return '';
+  }
+  // L-06: one format for every card. Courses have a lesson count; the other types show what they have.
+  function progressLine(id, st) {
+    var c = CONTENT[id], s = stOf(id) || {};
+    if (st === 'done') return { label: 'Completed' + (s.score != null ? ' · ' + (c.kind === 'CBL' ? 'best ' : '') + s.score + '%' : ''), pct: null };
+    if (st === 'prog') return c.kind === 'Course' && s.p != null ? { label: 'In progress', pct: Math.round(s.p * 100) } : { label: 'In progress', pct: null };
+    if (st === 'later') return { label: 'Later in your plan', pct: null };
+    if (st === 'todo') return { label: 'Not started', pct: null };
+    return { label: 'Available', pct: null };
+  }
+  function href(id) { return REAL[id] ? REAL[id].page : '#'; }
+  function linkAttrs(id) { return REAL[id] ? 'href="' + REAL[id].page + '"' : 'href="#" data-open="' + id + '"'; }
+  function kindTag(k, big) { return '<span class="kind k-' + k + '"><i>' + ICON[k] + '</i>' + (big ? '' : esc(KIND_ONE[k])) + '</span>'; }
+
+  // ==========================================================================
+  // OPEN QUESTIONS for Zhi Chuen, shown where they apply (same pattern as the Career Planner prototypes)
+  // ==========================================================================
+  var OQS = [
+    { id: 'pathway', q: 'Pathways: the Career Planner brief already gives each role ordered learning paths (Foundation, Role, Growth; stages unlock in order), and its learner prototype has its own "My Career" top-bar item. Is the overall pathway here that same plan, and do skill-category pathways only regroup the same items? Does My Career move into Learn?', where: 'Learning pathways' },
+    { id: 'catpath', q: 'Skill-category pathways: an ordered sequence, or just a grouping by skill? This prototype groups by the skill tags on each item (AI and manual tagging from the Career Planner). Is that the source?', where: 'Skill-category pathways' },
+    { id: 'layout', q: 'Layout: the doc describes one long page whose type buttons scroll to each section (L-05), while the user story and L-12 talk about filtering. We propose tabs inside Learn instead (For you, Courses, PALS courses, CBL role-plays, Assessments): one long page with resume, deadlines, pathways and four lists felt crowded, and each tab now has one clear thing to look at first. OK to go with tabs?', where: 'Learn tabs' },
+    { id: 'courselist', q: 'The Courses handover includes an "All courses" page, reached from the Courses item in today\'s top bar. With Learn, that item goes away and the Courses tab here takes its place. Should IT still build the All courses page now, or wait for Learn?', where: 'Courses', tab: 'Course' },
+    { id: 'types', q: 'Section 4.1 still says "to confirm" while section 8 says there are no open questions. Are these the four types? Which top-bar entries go away (L-02): Courses, Assessments, CBL, PALS, and My Career?', where: 'Top bar' },
+    { id: 'resume', q: 'Quick resume on the Dashboard (L-03) vs "Dashboard stays unchanged" (4.2). Does the Dashboard get quick resume in this phase, or does it already have it?', where: 'Pick up where you left off' },
+    { id: 'due', q: 'Due and assigned is placed at the top, next to quick resume, because deadlines matter more than browsing. Items assigned through Groups show here too (also without a deadline) and are not counted in the pathway. OK?', where: 'Due and assigned' },
+    { id: 'scope', q: 'What does each activity type list: only what is assigned to or started by the learner, or everything the organisation has enabled? The prototype shows everything, the learner\'s own items first.', where: 'Courses (each activity type)', tab: 'Course' },
+    { id: 'progress', q: 'Card progress (L-06): Courses show the % of lessons done. What should PALS (adaptive, no fixed length), CBL (attempts, best score) and Assessments show while in progress?', where: 'PALS courses', tab: 'PALS' },
+    { id: 'search', q: 'Search (L-07): only the learner\'s own activities, or everything they can open in the organisation?', where: 'Search' },
+    { id: 'norole', q: 'Learners with no job role: the prototype still gives them the Foundation path (it is for everyone). Learning assigned through Groups is not counted in the pathway; it shows under Due and assigned, with or without a deadline. Correct?', where: 'Learner with no role', prep: function () { S.who = 'norole'; } }
+  ];
+  var OQ_KEY = 'atlas-learn-oq-done', OQ_OPEN = false, OQ_FOCUS = '';
+  function oqDone() { try { return JSON.parse(localStorage.getItem(OQ_KEY) || '{}'); } catch (e) { return {}; } }
+  function oqSetDone(id, v) { var d = oqDone(); if (v) d[id] = true; else delete d[id]; try { localStorage.setItem(OQ_KEY, JSON.stringify(d)); } catch (e) { /* this visit only */ } }
+  function oqById(id) { return OQS.filter(function (x) { return x.id === id; })[0]; }
+  // Markers are hidden unless "Question markers: Show" is on (or "Show on page" turns them on)
+  function oq(id) { if (!S.marks) return ''; var x = oqById(id); return '<button type="button" class="oq" data-oq="' + id + '" title="' + esc(x ? x.q : '') + '">Open question</button>'; }
+
+  // ==========================================================================
+  // RENDER
+  // ==========================================================================
+  function renderAppbar() {
+    var learn = S.nav === 'learn';
+    var items = learn
+      ? [['Dashboard', false], ['Learn', true], ['Performance Analytics', false]]
+      : [['Dashboard', false], ['Courses', false], ['Assessments', false], ['CBL', false], ['Performance', false], ['PALS', false]];
+    if (!learn && !S.cbl) items = items.filter(function (x) { return x[0] !== 'CBL'; });
+    var nav = function (cls) {
+      return '<nav class="appnav' + cls + '" aria-label="Main">' + items.map(function (x) {
+        return '<a href="#"' + (x[1] ? ' aria-current="page"' : ' data-toast="' + esc(x[0]) + ' is not part of this preview"') + '>' + esc(x[0]) + '</a>';
+      }).join('') + '</nav>';
+    };
+    var me = person();
+    $('#appbar').innerHTML = '<div class="in"><a class="logo" href="#" data-toast="Dashboard is not part of this preview"><img src="' + ASSETS + 'atlas-logo-480.png" alt="ATLAS by HeyHi"></a>' +
+      nav('') + '<div class="appright">' + (learn ? '' : '') + '<span class="bell">' + I.bell + '<b>3</b></span><span class="avatar" title="' + esc(me.u.name || '') + '">' + esc((me.u.name || 'A').charAt(0)) + '</span></div></div>' + nav(' m');
+  }
+
+  function render() {
+    renderAppbar();
+    $$('.proto [data-set]').forEach(function (b) {
+      var k = b.dataset.set, v = k === 'marks' ? (S.marks ? 'on' : 'off') : S[k];
+      b.setAttribute('aria-pressed', String(b.dataset.val === v));
+    });
+    var app = $('#app');
+    if (S.nav === 'today') {
+      app.innerHTML = '<div class="today-note"><div><span class="eyebrow">Today ' + oq('types') + '</span><h1 style="font-size:24px;line-height:1.3">Every activity type has its own top-bar entry</h1>' +
+        '<p class="muted">Learners need to know where each activity lives: Courses, Assessments, CBL and PALS are separate pages, next to Dashboard and Performance. The Career Planner prototype adds a seventh, My Career.</p>' +
+        '<p><button class="btn primary" type="button" data-set="nav" data-val="learn">See the top bar with Learn</button></p></div></div>';
+      document.title = 'Today · ATLAS Learn Tab Prototype';
+      return;
+    }
+    var steps = plan();
+    if (S.tab !== 'foryou' && kindsOn().indexOf(S.tab) === -1) S.tab = 'foryou';   // e.g. CBL switched off while on its tab
+    var panel = '<div id="results" role="tabpanel" aria-labelledby="tab-' + S.tab + '">' + (S.q.trim() || S.tab !== 'foryou' ? resultsHtml(steps) : forYouHtml(steps)) + '</div>';
+    app.innerHTML = '<div class="page">' + learnHeadHtml() +
+      tabsHtml() + panel + '</div>';
+    document.title = 'Learn · ATLAS Learn Tab Prototype';
+    renderOqFab();
+  }
+
+  // ==========================================================================
+  // TABS LAYOUT (proposed)
+  // ==========================================================================
+  function searchHtml() {
+    return '<div class="search">' + I.search + '<label class="sr-only" for="q">Search all learning activities</label><input id="q" type="search" placeholder="Search all learning" value="' + esc(S.q) + '" autocomplete="off"></div>';
+  }
+  function learnHeadHtml() {
+    return '<div class="learn-head"><div><h1>Learn</h1><p>Everything you are learning, in one place.</p></div>' + searchHtml() + '</div>';
+  }
+  var FORYOU_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>';
+  // Learn tabs as a segmented control: a type icon, the name and the count
+  function tabsHtml() {
+    var tabs = [['foryou', 'For you', '']].concat(kindsOn().map(function (k) { return [k, KIND_MANY[k], countOf(k)]; }));
+    return '<div class="lpills" role="tablist" aria-label="Learn">' + tabs.map(function (t) {
+      var on = S.tab === t[0], k = t[0];
+      var attrs = 'type="button" role="tab" id="tab-' + k + '" data-tab="' + k + '" aria-selected="' + on + '" aria-controls="results" tabindex="' + (on ? '0' : '-1') + '"';
+      var icon = k === 'foryou' ? FORYOU_ICON : ICON[k];
+      return '<button ' + attrs + ' class="lpill"><i class="k-' + k + '">' + icon + '</i>' + esc(t[1]) + (t[2] !== '' ? '<em>' + t[2] + '</em>' : '') + '</button>';
+    }).join('') + '</div>' +
+      (S.marks ? '<div class="oq-row">' + oq('layout') + oq('types') + oq('search') + '</div>' : '');
+  }
+
+  // The learner's pathway: the Foundation and role stages only, so the count matches the stepper.
+  // Items assigned through Groups are not part of it; they show in "Due and assigned" instead.
+  function overall(steps) {
+    var items = planItems(steps), need = 0, done = 0;
+    steps.forEach(function (s) { need += s.need; done += s.done; });
+    return { items: items, need: need, done: done, pct: need ? Math.round(done / need * 100) : 0 };
+  }
+  // The same items grouped by skill category; the role's own categories first
+  function skillGroups(items) {
+    var me = person(), byCat = {}, roleCats = [];
+    items.forEach(function (id) { catsOf(id).forEach(function (k) { (byCat[k] = byCat[k] || []).push(id); }); });
+    if (me.role) me.role.skills.forEach(function (x) { var k = SKILL_CAT[x.s]; if (k && roleCats.indexOf(k) === -1) roleCats.push(k); });
+    var cats = Object.keys(byCat).sort(function (a, b) { var ra = roleCats.indexOf(a), rb = roleCats.indexOf(b); return (ra === -1 ? 99 : ra) - (rb === -1 ? 99 : rb); });
+    return { cats: cats, byCat: byCat };
+  }
+  function nextUpHtml(steps) {
+    var nextIds = [], nowStep = steps.filter(function (s) { return s.state === 'now'; })[0];
+    if (nowStep) nowStep.items.forEach(function (id) { if (!isDone(id) && nextIds.length < 2) nextIds.push(id); });
+    return '<div class="next-up"><span class="lbl">Up next</span>' +
+      (nextIds.length ? nextIds.map(function (id) { return '<a class="item-link" ' + linkAttrs(id) + '>' + kindTag(CONTENT[id].kind, true) + esc(CONTENT[id].title) + '</a>'; }).join('')
+        : (nowStep && nowStep.toPick ? '<span>Pick ' + nowStep.toPick + ' for "' + esc(nowStep.stage.name) + '"</span>' : '<span class="muted">You are all caught up</span>')) +
+      '<a class="link" style="margin-left:auto" href="../career-planner/atlas-career-learner-prototype.html#path">Open in My Career ›</a></div>';
+  }
+
+  function forYouHtml(steps) { return heroHtml(steps) + pathCompactHtml(steps) + skillRowsHtml(steps); }
+
+  // The one thing to look at first: continue (or start), with deadlines beside it
+  function heroHtml(steps) {
+    var P = PEOPLE[S.who], main;
+    if (!P.last || !enabled(P.last)) {
+      var first = null, nowStep = steps.filter(function (s) { return s.state === 'now'; })[0];
+      if (nowStep) first = nowStep.items.filter(function (id) { return !isDone(id); })[0] || null;
+      var fc = first ? CONTENT[first] : null;
+      main = '<div class="main">' + (fc ? '<div class="cover illu k-' + fc.kind + '"><img src="' + ASSETS + 'illustrations/' + ILLU[fc.kind] + '.webp" alt=""></div>' : '<div class="cover illu"><img src="' + ASSETS + 'illustrations/welcome.webp" alt=""></div>') +
+        '<div class="body"><div class="eyebrow">Start here ' + oq('resume') + '</div><h2 id="heroH">' + (fc ? esc(fc.title) : 'Nothing to start yet') + '</h2>' +
+        '<p class="muted" style="font-size:14.5px">' + (fc ? 'The first step in your pathway. When you start something, you can pick it up here in one click.' : 'When your organisation assigns learning, it shows here.') + '</p>' +
+        (fc ? '<div class="cta"><a class="btn primary" ' + linkAttrs(first) + '>Start</a><span class="muted" style="font-size:13px">' + esc(KIND_ONE[fc.kind]) + ' · ' + fc.mins + ' min</span></div>' : '') + '</div></div>';
+    } else {
+      var c = CONTENT[P.last], s = stOf(P.last) || {}, pct = s.p != null ? Math.round(s.p * 100) : null, real = REAL[P.last];
+      main = '<div class="main">' +
+        (real && real.cover ? '<div class="cover"><img src="' + real.cover + '" alt=""></div>' : '<div class="cover illu k-' + c.kind + '"><img src="' + ASSETS + 'illustrations/' + ILLU[c.kind] + '.webp" alt=""></div>') +
+        '<div class="body"><div class="eyebrow">Pick up where you left off ' + oq('resume') + '</div><div>' + kindTag(c.kind) + '</div><h2 id="heroH">' + esc(c.title) + '</h2>' +
+        (pct != null ? '<div><div class="row"><span>' + esc(P.lastNote) + '</span><span>' + pct + '%</span></div><div class="bar" role="img" aria-label="' + pct + '% complete"><i style="width:' + pct + '%"></i></div></div>' : '<p class="muted">' + esc(P.lastNote) + '</p>') +
+        '<div class="cta"><a class="btn primary" ' + (real ? 'href="' + real.resume + '"' : 'href="#" data-open="' + P.last + '"') + '>Continue</a>' +
+        (P.due[P.last] ? '<small class="due' + (daysTo(P.due[P.last]) <= 7 ? ' soon' : '') + '">' + dueText(P.due[P.last]) + '</small>' : '') + '</div></div></div>';
+    }
+    var due = dueList();
+    var col = '<div class="due-col"><h3>Due and assigned ' + oq('due') + '</h3>' + (due.length ? due.slice(0, 3).map(function (id) {
+      return '<a ' + linkAttrs(id) + '><span class="t">' + esc(CONTENT[id].title) + '</span><span class="s">' + dueLabel(id) + ' · ' + esc(KIND_ONE[CONTENT[id].kind]) + '</span></a>';
+    }).join('') + (due.length > 3 ? '<span class="muted" style="font-size:13px">and ' + (due.length - 3) + ' more</span>' : '')
+      : '<p class="muted" style="font-size:14px">Nothing due. Deadlines and learning your organisation assigns show here.</p>') + '</div>';
+    return '<section class="hero" aria-labelledby="heroH">' + main + col + '</section>';
+  }
+
+  // Overall pathway, compact: one progress line, a stepper, and what is next
+  function pathCompactHtml(steps) {
+    var me = person(), o = overall(steps);
+    var h = '<section class="block" aria-labelledby="pathH"><div class="block-h"><div><h2 id="pathH">Your pathway ' + oq('pathway') + '</h2>' +
+      '<p>' + (me.role ? 'Built from your job role and its skills.' : 'The Foundation path, which is for everyone.') + '</p></div></div>';
+    h += '<div class="pathcard"><div class="top-row"><span><b>' + (me.role ? esc(me.role.title) : 'Foundation') + '</b>' + (me.role ? ' · ' + esc(deptName(me.role.dept)) : '') + '</span>' +
+      '<span class="muted"><b style="color:var(--ink);font-size:14px">' + o.done + ' of ' + o.need + '</b> done · ' + o.pct + '%</span></div>' +
+      '<div class="bar" role="img" aria-label="' + o.pct + '% of your pathway done"><i style="width:' + o.pct + '%"></i></div>';
+    if (!me.role) h += '<div class="no-role" style="margin:0 0 18px"><span aria-hidden="true" style="color:var(--accent-ink);display:grid;padding-top:3px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/></svg></span><div><b>No job role yet ' + oq('norole') + '</b>You get the Foundation path, which is for everyone. Learning assigned to you shows under Due and assigned. Role learning appears once HR gives you a role.</div></div>';
+    h += '<ol class="stepper" aria-label="Stages">' + steps.map(function (s) {
+      var lbl = s.state === 'done' ? 'Done' : s.state === 'now' ? 'Now' : 'Later';
+      return '<li class="' + s.state + '"><i class="dot" aria-hidden="true">' + (s.state === 'done' ? I.check : '') + '</i><span>' + esc(s.stage.name) +
+        '<small>' + (s.state === 'locked' ? 'Later' : s.done + ' of ' + s.need) + '</small></span><b class="sr-only">' + lbl + '</b></li>';
+    }).join('') + '</ol>' + nextUpHtml(steps) + '</div></section>';
+    return h;
+  }
+
+  // The same pathway items, grouped by skill category (L-13 "skill-category pathways")
+  function skillRowsHtml(steps) {
+    var g = skillGroups(overall(steps).items);
+    if (!g.cats.length) return '';
+    var chev = '<svg class="chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    return '<section class="block" aria-labelledby="skillH"><div class="block-h"><div><h2 id="skillH">By skill ' + oq('catpath') + '</h2><p>The same activities, grouped by the skills they build.</p></div></div>' +
+      '<div class="skillrows">' + g.cats.map(function (k) {
+        var ids = g.byCat[k], dn = ids.filter(isDone).length, p = Math.round(dn / ids.length * 100), open = S.openCat === k;
+        var next = ids.filter(function (id) { return !isDone(id) && status(id, steps) !== 'later'; })[0];
+        return '<div class="skillrow"><button type="button" data-cat="' + k + '" aria-expanded="' + open + '" aria-controls="sk-' + k + '"><b>' + esc(CATS[k].name) +
+          '<small>' + (next ? 'Next: ' + esc(CONTENT[next].title) : (dn === ids.length ? 'All done' : 'Opens later in your pathway')) + '</small></b>' +
+          '<span class="bar" role="img" aria-label="' + p + '% done"><i style="width:' + p + '%"></i></span><span class="cnt">' + dn + ' of ' + ids.length + '</span>' + chev + '</button>' +
+          (open ? '<div id="sk-' + k + '">' + rowsHtml(ids, steps) + '</div>' : '') + '</div>';
+      }).join('') + '</div></section>';
+  }
+
+  // ---- Due and assigned (L-04): used by the For you block ----
+  function dueList() {
+    var P = PEOPLE[S.who], open = function (id) { return enabled(id) && !isDone(id); };
+    var dated = Object.keys(P.due).filter(open).sort(function (a, b) { return daysTo(P.due[a]) - daysTo(P.due[b]); });
+    var undated = Object.keys(P.assigned).filter(function (id) { return open(id) && !P.due[id]; });
+    return dated.concat(undated);
+  }
+  // "Due 20 Dec · in 5 days" in red when close, or "Assigned · Front desk cover" when there is no date
+  function dueLabel(id) {
+    var P = PEOPLE[S.who];
+    if (!P.due[id]) return '<span class="muted">Assigned · ' + esc(P.assigned[id]) + '</span>';
+    return '<span class="due' + (daysTo(P.due[id]) <= 7 ? ' soon' : '') + '">' + dueText(P.due[id]) + '</span>';
+  }
+  function deptName(id) { var d = STORE.departments.filter(function (x) { return x.id === id; })[0]; return d ? d.name : ''; }
+  function prevName(steps, s) { var i = steps.indexOf(s); for (var j = i - 1; j >= 0; j--) if (steps[j].state !== 'done') return steps[j].stage.name; return 'the stage before'; }
+
+  function rowsHtml(ids, steps) {
+    var P = PEOPLE[S.who];
+    return '<div class="rows">' + ids.map(function (id) {
+      var c = CONTENT[id], st = status(id, steps), pl = progressLine(id, st);
+      return '<a ' + linkAttrs(id) + '><span><span class="t">' + esc(c.title) + '</span><span class="s">' + kindTag(c.kind) + '<span>' + c.mins + ' min</span>' +
+        (P.due[id] && st !== 'done' ? '<span class="due' + (daysTo(P.due[id]) <= 7 ? ' soon' : '') + '">' + dueText(P.due[id]) + '</span>' : '') + '</span></span>' +
+        '<span class="st ' + st + '">' + (st === 'later' ? I.lock + ' ' : '') + esc(pl.label) + (pl.pct != null ? ' · ' + pl.pct + '%' : '') + '</span></a>';
+    }).join('') + '</div>';
+  }
+
+  // ---- Search results (L-07) ----
+  function countOf(k) { return CAREER.CONTENT.filter(function (c) { return c.kind === k; }).length; }
+  var ORDER = { prog: 0, todo: 1, later: 2, done: 3, avail: 4 };
+  function sortIds(ids, steps) {
+    var P = PEOPLE[S.who];
+    return ids.slice().sort(function (a, b) {
+      var sa = ORDER[status(a, steps)], sb = ORDER[status(b, steps)];
+      if (sa !== sb) return sa - sb;
+      var da = P.due[a] ? daysTo(P.due[a]) : 9999, db = P.due[b] ? daysTo(P.due[b]) : 9999;
+      return da - db;
+    });
+  }
+  function resultsHtml(steps) {
+    steps = steps || plan();
+    var ks = kindsOn();
+    var tabbed = S.tab !== 'foryou';
+    var shown = tabbed ? [S.tab] : ks;
+    var term = S.q.trim().toLowerCase();
+    if (term) {
+      var hits = CAREER.CONTENT.filter(function (c) {
+        if (shown.indexOf(c.kind) === -1) return false;
+        var hay = (c.title + ' ' + KIND_ONE[c.kind] + ' ' + catsOf(c.id).map(function (k) { return CATS[k].name; }).join(' ')).toLowerCase();
+        return hay.indexOf(term) !== -1;
+      }).map(function (c) { return c.id; });
+      if (!hits.length) return '<div class="empty" role="status"><h3>No activities match "' + esc(S.q) + '"</h3><p>Try another word' + (shown.length < ks.length ? ', or search from For you to look in every type.' : '.') + '</p>' +
+        '<button class="btn" type="button" data-clear>Clear search</button></div>';
+      return '<section class="type-sec" aria-live="polite"><header><div><h2 class="sec-title">' + hits.length + ' result' + (hits.length > 1 ? 's' : '') + ' for "' + esc(S.q) + '"</h2><p class="sec-sub">Across ' + (shown.length === ks.length ? 'all activity types' : esc(KIND_MANY[shown[0]])) + '</p></div><button class="link" type="button" data-clear>Clear search</button></header>' +
+        '<div class="grid">' + sortIds(hits, steps).map(function (id) { return cardHtml(id, steps); }).join('') + '</div></section>';
+    }
+    return typeTabHtml(S.tab, steps);
+  }
+
+  // ==========================================================================
+  // TYPE TABS: Your learning, Explore, Completed (folded). Each type has its own card;
+  // the status words are the same everywhere (L-06).
+  // ==========================================================================
+  // Sample scenario lines for the CBL cards (the Career Planner data has titles only)
+  var SCENARIO = {
+    b1: { who: 'Mrs Tan', role: 'Parent, calling about Primary 1', line: 'I saw your school at the open day. Can you tell me how admissions work and when I need to apply?' },
+    b2: { who: 'Mr Lim', role: 'Parent, upset', line: 'The school bus was 40 minutes late again today and nobody called me. This is the third time.' },
+    b3: { who: 'Your team', role: 'Four admissions officers', line: 'Run a 15-minute weekly meeting: one person is quiet, one keeps going off topic.' },
+    b4: { who: 'Daniel', role: 'Colleague', line: 'Daniel\u2019s replies to parents are often late. Give him feedback he can act on.' },
+    b5: { who: 'Staff briefing', role: 'Teachers and office staff', line: 'Explain the new leave policy and answer the questions people will ask.' }
+  };
+  var TINTS = ['linear-gradient(135deg,#0f3b4c,#0D719A)', 'linear-gradient(135deg,#3B2F6B,#6A55C2)', 'linear-gradient(135deg,#6B3A12,#C9731F)', 'linear-gradient(135deg,#14523A,#2E9B6A)', 'linear-gradient(135deg,#5C1F3A,#B0436F)', 'linear-gradient(135deg,#2B3A55,#55708F)'];
+  function tintOf(id) { var k = catsOf(id)[0], keys = Object.keys(CATS); return TINTS[Math.max(0, keys.indexOf(k)) % TINTS.length]; }
+  function catNames(id) { return catsOf(id).map(function (k) { return CATS[k].name; }).join(', '); }
+  // quiet: no pill for "Available" (the Explore heading already says it)
+  function stPill(id, steps, quiet) {
+    var st = status(id, steps), pl = progressLine(id, st);
+    if (quiet && st === 'avail') return '';
+    return '<span class="st ' + st + '">' + (st === 'later' ? I.lock + ' ' : st === 'done' ? I.check + ' ' : '') + esc(pl.label) + '</span>';
+  }
+  // Under the title: the deadline, why it is here, or when it opens
+  function whyLine(id, steps) {
+    var P = PEOPLE[S.who], st = status(id, steps);
+    if (P.due[id] && st !== 'done') return dueLabel(id);
+    if (st === 'prog') return '';
+    if (st === 'later') { var s = steps.filter(function (x) { return x.items.indexOf(id) !== -1; })[0]; return '<span class="st-note">' + I.lock + ' Opens after ' + esc(s ? prevName(steps, s) : 'earlier stages') + '</span>'; }
+    var src = source(id, steps);
+    return src ? '<span class="st-note">' + esc(src) + '</span>' : '';
+  }
+
+  function typeTabHtml(k, steps) {
+    var ids = sortIds(CAREER.CONTENT.filter(function (c) { return c.kind === k; }).map(function (c) { return c.id; }), steps);
+    var by = { mine: [], avail: [], done: [] };
+    ids.forEach(function (id) { var st = status(id, steps); (st === 'done' ? by.done : st === 'avail' ? by.avail : by.mine).push(id); });
+    var marks = oq('scope') + (k === 'PALS' ? oq('progress') : '') + (k === 'Course' ? oq('courselist') : '');
+    var h = '<section class="type-sec tabbed" id="sec-' + k + '" aria-label="' + esc(KIND_MANY[k]) + '">';
+    if (!ids.length) return h + '<div class="empty"><h3>No ' + esc(KIND_MANY[k].toLowerCase()) + ' yet</h3><p>When your organisation adds some, they show here.</p></div></section>';
+    var view = { Course: courseGroup, PALS: palsGroup, CBL: cblGroup, Assessment: assessGroup }[k];
+    var first = true;
+    function group(title, list, explore) {
+      var head = '<div class="tgroup"><h2>' + title + ' <span>' + list.length + '</span>' + (first ? marks : '') + '</h2>';
+      first = false;
+      return head + view(list, steps, explore) + '</div>';
+    }
+    if (by.mine.length) h += group('Your learning', by.mine, false);
+    if (by.avail.length) h += group('Explore', by.avail, true);
+    if (by.done.length) h += '<details class="tdone"><summary>Completed (' + by.done.length + ')</summary>' + doneRows(by.done, steps) + '</details>';
+    return h + '</section>';
+  }
+  function doneRows(ids, steps) {
+    return '<div class="rows">' + ids.map(function (id) {
+      var c = CONTENT[id], pl = progressLine(id, 'done');
+      return '<a ' + linkAttrs(id) + '><span><span class="t">' + esc(c.title) + '</span><span class="s"><span>' + c.mins + ' min · ' + esc(catNames(id)) + '</span></span></span>' +
+        '<span class="st done">' + I.check + ' ' + esc(pl.label) + '</span></a>';
+    }).join('') + '</div>';
+  }
+
+  // Courses: cover card with the next step
+  function courseGroup(ids, steps) {
+    var P = PEOPLE[S.who];
+    return '<div class="cgrid">' + ids.map(function (id) {
+      var c = CONTENT[id], st = status(id, steps), pl = progressLine(id, st), real = REAL[id];
+      var where = id === P.last && P.lastNote ? P.lastNote.split(' · ')[0] : 'Progress';
+      var cta = { prog: 'Continue', todo: 'Start', avail: 'View course' }[st];
+      return '<article class="ccard"><div class="thumb" style="background:' + tintOf(id) + '">' + (real && real.cover ? '<img src="' + real.cover + '" alt="">' : '') + stPill(id, steps, true) + '</div>' +
+        '<div class="body"><h4><a ' + linkAttrs(id) + '>' + esc(c.title) + '</a></h4><div class="facts">' + c.mins + ' min · ' + esc(catNames(id)) + '</div>' +
+        (pl.pct != null ? '<div class="pr"><div class="row"><span>' + esc(where) + '</span><span>' + pl.pct + '%</span></div><div class="bar" role="img" aria-label="' + pl.pct + '% complete"><i style="width:' + pl.pct + '%"></i></div></div>' : '') +
+        '<div class="foot">' + (whyLine(id, steps) || '<span></span>') + (cta ? '<span class="btn' + (st === 'avail' ? '' : ' primary') + '" aria-hidden="true">' + cta + '</span>' : '') + '</div></div></article>';
+    }).join('') + '</div>';
+  }
+
+  // PALS: rows; Explore is grouped by the first skill category
+  function palsRow(id, steps) {
+    var c = CONTENT[id], why = whyLine(id, steps);
+    return '<a ' + linkAttrs(id) + '><span><span class="t">' + esc(c.title) + '</span><span class="s"><span>' + c.mins + ' min · ' + esc(catNames(id)) + '</span>' + why + '</span></span>' + stPill(id, steps, true) + '</a>';
+  }
+  function palsGroup(ids, steps, explore) {
+    if (!explore) return '<div class="plist"><div class="rows">' + ids.map(function (id) { return palsRow(id, steps); }).join('') + '</div></div>';
+    var groups = {}, order = [];
+    ids.forEach(function (id) { var k = catsOf(id)[0] || '_'; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(id); });
+    order.sort(function (a, b) { return groups[b].length - groups[a].length; });
+    return '<div class="pcols">' + order.map(function (k) {
+      return '<div class="plist"><h4>' + esc(CATS[k] ? CATS[k].name : 'Other') + ' <span>' + groups[k].length + '</span></h4><div class="rows">' + groups[k].map(function (id) { return palsRow(id, steps); }).join('') + '</div></div>';
+    }).join('') + '</div>';
+  }
+
+  // CBL: the situation, who you talk to, attempts and best score
+  function cblGroup(ids, steps) {
+    return '<div class="bgrid">' + ids.map(function (id) {
+      var c = CONTENT[id], st = status(id, steps), sc = SCENARIO[id] || { who: 'Role-play', role: '', line: '' }, s = stOf(id) || {};
+      var tries = s.tries || (s.s === 'done' || s.s === 'prog' ? 1 : 0);
+      var record = tries ? '<span><b>' + tries + '</b> attempt' + (tries > 1 ? 's' : '') + (s.score != null ? ' · best <b>' + s.score + '%</b>' : '') + '</span>' : '<span>Not tried yet</span>';
+      var cta = st === 'later' ? '' : tries ? 'Try again' : 'Practise';
+      return '<article class="bcard"><div class="who"><span class="av" aria-hidden="true">' + esc(sc.who.charAt(0)) + '</span><span><b>' + esc(sc.who) + '</b><small>' + esc(sc.role) + '</small></span>' + stPill(id, steps, true) + '</div>' +
+        '<h4><a ' + linkAttrs(id) + '>' + esc(c.title) + '</a></h4>' + (sc.line ? '<blockquote>' + esc(sc.line) + '</blockquote>' : '') +
+        '<div class="foot">' + record + ' ' + whyLine(id, steps) + (cta ? '<span class="btn' + (st === 'avail' ? '' : ' primary') + '" aria-hidden="true">' + cta + '</span>' : '') + '</div></article>';
+    }).join('') + '</div>';
+  }
+
+  // Assessments: a table, with when it opens or the result
+  function assessGroup(ids, steps) {
+    return '<table class="atable"><colgroup><col style="width:38%"><col style="width:12%"><col style="width:18%"><col><col style="width:120px"></colgroup><thead><tr><th scope="col">Assessment</th><th scope="col">Length</th><th scope="col">Status</th><th scope="col">When</th><th scope="col"><span class="sr-only">Action</span></th></tr></thead><tbody>' +
+      ids.map(function (id) {
+        var c = CONTENT[id], st = status(id, steps), why = whyLine(id, steps);
+        var cta = st === 'later' ? '' : st === 'avail' ? '<a class="btn" ' + linkAttrs(id) + '>Take</a>' : '<a class="btn primary" ' + linkAttrs(id) + '>Start</a>';
+        return '<tr><td><b>' + esc(c.title) + '</b><small>' + esc(catNames(id)) + '</small></td><td data-l="Length">' + c.mins + ' min</td><td>' + stPill(id, steps) + '</td><td>' + (why || '<span class="st-note">Any time</span>') + '</td><td>' + cta + '</td></tr>';
+      }).join('') + '</tbody></table>';
+  }
+
+  function cardHtml(id, steps) {
+    var c = CONTENT[id], st = status(id, steps), pl = progressLine(id, st), P = PEOPLE[S.who], src = source(id, steps);
+    var cats = catsOf(id).map(function (k) { return CATS[k].name; });
+    return '<article class="item">' +
+      '<div class="ih">' + kindTag(c.kind) + '<span class="st ' + st + '">' + (st === 'later' ? I.lock + ' ' : st === 'done' ? I.check + ' ' : '') + esc(pl.label) + '</span></div>' +
+      '<h3><a ' + linkAttrs(id) + '>' + esc(c.title) + '</a></h3>' +
+      '<div class="meta">' + c.mins + ' min' + (cats.length ? ' · ' + esc(cats.join(', ')) : '') + '</div>' +
+      (pl.pct != null ? '<div class="pr"><div class="row"><span>Progress</span><span>' + pl.pct + '%</span></div><div class="bar"><i style="width:' + pl.pct + '%"></i></div></div>' : '') +
+      '<div class="foot">' + (P.due[id] && st !== 'done' ? '<span class="due' + (daysTo(P.due[id]) <= 7 ? ' soon' : '') + '">' + dueText(P.due[id]) + '</span>' : '<span class="src">' + esc(src) + '</span>') + '</div>' +
+      '</article>';
+  }
+
+  // ==========================================================================
+  // OPEN QUESTIONS widget
+  // ==========================================================================
+  (function oqStyles() {
+    var css = '.oq{display:inline-flex;align-items:center;gap:6px;font-family:inherit;font-weight:700;font-size:12px;line-height:1.4;color:#6B4400;background:#FFE9B8;border:1.5px solid #F5A623;border-radius:999px;padding:2px 10px 2px 3px;letter-spacing:0;text-transform:none;vertical-align:middle;white-space:nowrap;flex:none}' +
+      '.oq::before{content:"?";display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:#F5A623;color:#fff;font-weight:800;font-size:11.5px}' +
+      '.oq:hover{background:#FFDD94}.oq.hit{animation:oqPulse 1.1s ease-out 3}' +
+      '@keyframes oqPulse{0%{box-shadow:0 0 0 0 rgba(245,166,35,.75)}100%{box-shadow:0 0 0 14px rgba(245,166,35,0)}}' +
+      '.oq-fab{position:fixed;right:20px;bottom:20px;z-index:160;display:inline-flex;align-items:center;gap:10px;border:0;border-radius:999px;padding:10px 18px 10px 10px;background:#31425D;color:#fff;font-family:inherit;font-weight:600;font-size:14px;box-shadow:0 10px 30px rgba(23,26,38,.25)}' +
+      '.oq-fab i{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#F5A623;color:#fff;font-style:normal;font-weight:800}' +
+      '.oq-panel{position:fixed;right:20px;bottom:80px;z-index:170;width:min(440px,calc(100vw - 24px));max-height:min(640px,calc(100vh - 120px));overflow:auto;background:#fff;border-radius:18px;box-shadow:0 20px 60px rgba(23,26,38,.3);padding:18px 18px 10px}' +
+      '.oq-ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:10px}.oq-ph h2{font-size:17px}.oq-ph p{font-size:13px;color:#5B6475;line-height:1.5}' +
+      '.oq-ph button{border:0;background:#F6F7F9;border-radius:10px;width:32px;height:32px;font-size:18px;flex:none}' +
+      '.oq-list{display:grid;gap:8px;counter-reset:q}.oq-list li{border:1.5px solid #E1E5EB;border-radius:12px;padding:10px 12px;font-size:14px;line-height:1.5}' +
+      '.oq-list li.focus{border-color:#F5A623;background:#FFF8E6}.oq-list li.dn{opacity:.6}.oq-list li p::before{counter-increment:q;content:counter(q) ". ";font-weight:700}' +
+      '.oq-list .w{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;margin-top:6px;font-size:12.5px;color:#5B6475}' +
+      '.oq-list .w button{border:0;background:none;padding:0;color:#0A5A7B;font-weight:600;font-size:12.5px}.oq-list label{display:inline-flex;gap:6px;align-items:center;margin-left:auto}' +
+      '@media (max-width:640px){.oq-fab{right:12px;bottom:12px}.oq-panel{right:12px;bottom:68px}}';
+    var st = document.createElement('style'); st.textContent = css; document.head.appendChild(st);
+    var fab = document.createElement('button'); fab.type = 'button'; fab.className = 'oq-fab'; fab.id = 'oqFab'; fab.setAttribute('aria-expanded', 'false'); fab.setAttribute('aria-controls', 'oqPanel');
+    document.body.appendChild(fab);
+    var panel = document.createElement('section'); panel.className = 'oq-panel'; panel.id = 'oqPanel'; panel.hidden = true; panel.setAttribute('aria-labelledby', 'oqTitle');
+    document.body.appendChild(panel);
+  })();
+  function oqRemaining() { var d = oqDone(); return OQS.filter(function (x) { return !d[x.id]; }).length; }
+  function renderOqFab() { var f = $('#oqFab'); f.innerHTML = '<i aria-hidden="true">?</i>Open questions · ' + oqRemaining() + ' to discuss'; f.setAttribute('aria-expanded', String(OQ_OPEN)); }
+  function renderOqPanel() {
+    var p = $('#oqPanel'), d = oqDone(); p.hidden = !OQ_OPEN; if (!OQ_OPEN) return;
+    p.innerHTML = '<div class="oq-ph"><div><h2 id="oqTitle">Open questions for Zhi Chuen</h2><p>From the Learn tab requirements (v2). ' + oqRemaining() + ' of ' + OQS.length + ' still to discuss.</p></div><button type="button" data-oq-close aria-label="Close">×</button></div>' +
+      '<ol class="oq-list">' + OQS.map(function (x) {
+        return '<li class="' + (OQ_FOCUS === x.id ? 'focus' : '') + (d[x.id] ? ' dn' : '') + '" id="oqi-' + x.id + '"><p>' + esc(x.q) + '</p><span class="w"><span>' + esc(x.where) + '</span>' +
+          '<button type="button" data-oq-show="' + x.id + '">Show on page ›</button><label><input type="checkbox" data-oq-done="' + x.id + '"' + (d[x.id] ? ' checked' : '') + '>Discussed</label></span></li>';
+      }).join('') + '</ol>';
+    if (OQ_FOCUS) { var li = $('#oqi-' + OQ_FOCUS); if (li) li.scrollIntoView({ block: 'nearest' }); }
+  }
+  function oqToggle(open, focus) { OQ_OPEN = open; OQ_FOCUS = focus || ''; renderOqFab(); renderOqPanel(); if (open && !focus) { var c = $('#oqPanel [data-oq-close]'); if (c) c.focus(); } }
+  function oqShow(id) {
+    var x = oqById(id); if (!x) return;
+    // Show the markers, then open the view the question belongs to
+    S.marks = true; S.q = '';
+    if (!(id === 'types' && S.nav === 'today')) S.nav = 'learn';
+    if (x.prep) x.prep();
+    S.tab = x.tab && kindsOn().indexOf(x.tab) !== -1 ? x.tab : 'foryou';
+    syncUrl(); render();
+    var el = $('.oq[data-oq="' + id + '"]');
+    if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.remove('hit'); void el.offsetWidth; el.classList.add('hit'); }
+    OQ_OPEN = false; renderOqPanel(); renderOqFab();
+  }
+
+  // ==========================================================================
+  // EVENTS
+  // ==========================================================================
+  document.addEventListener('click', function (e) {
+    var t = e.target;
+    var set = t.closest('[data-set]');
+    if (set) {
+      var k = set.dataset.set, v = set.dataset.val;
+      if (k === 'marks') S.marks = v === 'on'; else S[k] = v;
+      if (k === 'who') S.openCat = '';
+      syncUrl(); render(); return;
+    }
+    var m = t.closest('.oq[data-oq]'); if (m) { e.preventDefault(); oqToggle(true, m.dataset.oq); return; }
+    if (t.closest('#oqFab')) { oqToggle(!OQ_OPEN); return; }
+    if (t.closest('[data-oq-close]')) { oqToggle(false); $('#oqFab').focus(); return; }
+    var sh = t.closest('[data-oq-show]'); if (sh) { oqShow(sh.dataset.oqShow); return; }
+    var tst = t.closest('[data-toast]'); if (tst) { e.preventDefault(); toast(tst.dataset.toast); return; }
+    var op = t.closest('[data-open]');
+    if (op) { e.preventDefault(); var c = CONTENT[op.dataset.open]; toast('Opens the ' + KIND_ONE[c.kind].toLowerCase() + ' "' + c.title + '" (not part of this preview)'); return; }
+    var cat = t.closest('[data-cat]');
+    if (cat) { S.openCat = S.openCat === cat.dataset.cat ? '' : cat.dataset.cat; render(); var b = $('[data-cat="' + cat.dataset.cat + '"]'); if (b) b.focus(); return; }
+    var tb = t.closest('[data-tab]');
+    if (tb) { S.tab = tb.dataset.tab; S.openCat = ''; syncUrl(); render(); var again = $('#tab-' + S.tab); if (again) again.focus(); return; }
+    if (t.closest('[data-clear]')) { S.q = ''; var qi = $('#q'); qi.value = ''; refreshResults(); qi.focus(); return; }
+  });
+  // Re-render only the area below the search box, so typing keeps focus in the field
+  function refreshResults() {
+    var steps = plan();
+    $('#results').innerHTML = S.tab === 'foryou' && !S.q.trim() ? forYouHtml(steps) : resultsHtml(steps);
+  }
+  document.addEventListener('input', function (e) {
+    if (e.target.id === 'q') { S.q = e.target.value; refreshResults(); }
+  });
+  // Arrow keys move between Learn tabs (WAI-ARIA tabs pattern)
+  document.addEventListener('keydown', function (e) {
+    var tab = e.target.closest && e.target.closest('[role="tab"]');
+    var fwd = e.key === 'ArrowRight', back = e.key === 'ArrowLeft';
+    if (!tab || (!fwd && !back)) return;
+    e.preventDefault();
+    var all = $$('[role="tab"]'), i = all.indexOf(tab) + (fwd ? 1 : -1);
+    all[(i + all.length) % all.length].click();
+  });
+  document.addEventListener('change', function (e) {
+    var c = e.target.closest('[data-oq-done]'); if (c) { oqSetDone(c.dataset.oqDone, c.checked); renderOqFab(); renderOqPanel(); }
+  });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && OQ_OPEN) { oqToggle(false); $('#oqFab').focus(); } });
+
+  syncUrl();
+  render();
+})();
+</script>
+</body>
+</html>

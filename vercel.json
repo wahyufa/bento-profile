@@ -1,0 +1,7 @@
+{
+  "redirects": [
+    { "source": "/ATLAS/courses", "destination": "/ATLAS/course-ux-prototypes/handover/index.html", "permanent": false },
+    { "source": "/ATLAS/courses/admin", "destination": "/ATLAS/course-ux-prototypes/handover/admin.html", "permanent": false },
+    { "source": "/ATLAS/learn", "destination": "/ATLAS/learn-tab/atlas-learn-prototype.html", "permanent": false }
+  ]
+}

@@ -1,0 +1,62 @@
+# ATLAS Learn tab — tasks
+
+Source: *ATLAS Feature Requirements: Learn Tab (v2, for Wahyu)*, Zhi Chuen, 15 Dec 2026 (not copied into this repo).
+Step 2 of the doc's workflow: clickable prototype of the new top bar and Learn page, then review with Glenn, PM and UI/UX.
+
+## Done (15 Dec 2026)
+- [x] `atlas-learn-prototype.html`: learner top bar Dashboard | Learn | Performance Analytics, and the Learn page.
+  - Data from `../career-planner/assets/career-data.js` (roles, skills, paths, 38 content items), so the Learn tab and the Career Planner show the same plan. If the Career Planner admin has saved edits in this browser, they are used.
+  - Quick resume (L-03): last activity with progress and Continue. Customer Service Essentials opens the real Courses prototype (`course-ux-prototypes/handover/`, lesson 4). Items without a cover show their type's illustration.
+  - Due soon (L-04): items with a deadline, nearest first, beside quick resume (assumption: top of the page).
+  - Learning pathways (L-13): overall pathway = the learner's Career Planner plan (Foundation → Role stages, done / now / later) with "Up next" and a link to My Career; skill-category pathways = the same items grouped by the skill tags on each item, with progress and an expandable list.
+  - Activity types (L-05): two options to compare, switch in the prototype bar. Filter (proposed): chips filter the sections and search, chips stay pinned. Scroll (as in the doc): illustrated tiles that scroll to each section.
+  - Sections per type: everything in the organisation, the learner's own items first (in progress, to do, later in plan, done, then available), 6 at a time with "Show all".
+  - Cards (L-06): type, title, status, minutes, skill categories, progress bar (courses only), due date or where the item comes from.
+  - Search (L-07) across all types (respects the chip filter), with no-results state and Clear.
+  - L-08: "CBL in org: Off" removes CBL from the chips, tiles, sections, pathways, due list and search.
+  - Empty states (L-10): New starter shows "You have not started anything yet" with a Start button and "Nothing due".
+  - No job role (L-13): Foundation path plus items assigned through Groups, with a note.
+  - "Today" top bar for comparison (L-02): the six current entries, as on demo.atlaslearn.ai and the other ATLAS prototypes.
+- [x] 10 open questions for Zhi Chuen, shown where they apply (Open questions button; "Show on page" switches the learner when needed; "Discussed" is remembered in this browser).
+- [x] Tested on localhost (port 5201, ATLAS root): all three learners, both type-button modes, CBL off, Today top bar, filter, search, no results, Show all, category pathway list, open questions and Show on page. No horizontal scroll at 375px in any view. No console errors.
+
+## Rework after review: too packed, unclear hierarchy (15 Dec 2026)
+Feedback from the user: the page felt packed and confusing, with no clear hierarchy, and the content area kept shrinking while scrolling.
+Causes: about 225px pinned at the top (prototype bar, app bar, chips + search on two rows), every block the same white panel with similar headings, the same item shown up to five times, 12 question markers.
+- [x] New default layout **Tabs (proposed)**: tabs inside Learn (For you, Courses, PALS courses, CBL role-plays, Assessments; arrow keys move between tabs). Search sits in the page header and searches the current tab (all types on For you).
+- [x] For you = one focal block (continue, or start, with up to 3 due items beside it), then **Your pathway** as one progress bar + stepper + Up next, then **By skill** as rows with progress that expand to their activities.
+- [x] Each type tab lists everything of that type (no "Show all"), the learner's own items first.
+- [x] Only the app bar is sticky. The prototype bar scrolls away.
+- [x] Question markers are hidden by default ("Question markers: Show" in the bar; "Show on page" turns them on and opens the right tab).
+- [x] The one-page version from the doc stays under "Layout: One page (doc)", with tiles that scroll to each section (no longer pinned). The filter-chip option was removed: the tabs replace it.
+- [x] Questions now 11: the scroll-vs-filter question became "tabs vs one page", plus a new one on the All courses page from the Courses handover.
+- [x] Tested: tabs, arrow keys, search per tab and on For you, clear, By skill rows, Show on page (switches to the PALS tab), CBL off removes its tab, one-page layout, all learners; no horizontal scroll at 375px in 7 views; no console errors.
+
+- [x] Pathway count now matches the stepper (option A, chosen by the user): only the Foundation and role stages count (Ayu: 6 of 12, was 6 of 13). Items assigned through Groups left the pathway and show under "Due and assigned" (renamed from "Due soon"): dated items first, then assigned items with no date, labelled "Assigned · <group>". A learner with no role sees "Foundation" as the pathway. Same rule in the one-page layout; questions "due" and "norole" updated.
+
+- [x] Each type tab has its own card (user asked for cards that need not match across tabs). Shared rule: no type label on the cards, groups **Your learning** / **Explore** / **Completed (n)** (folded rows), same status words everywhere (L-06), no "Available" pill inside Explore.
+  - Courses: cover cards like the All courses page in the Courses handover (cover tint by skill category; real cover for Customer Service Essentials), "Lesson 4 of 8" progress, Continue / Start / View course.
+  - PALS: compact rows; Explore grouped by first skill category (Communication 8, Leadership 3, ...).
+  - CBL: scenario cards (who you talk to, one-line situation, attempts and best score, Practise / Try again). Scenario lines and attempts are sample data written in this prototype, not in career-data.js.
+  - Assessments: a table (length, status, when it opens or due, Start / Take); stacks into rows on mobile.
+  - Search results and the one-page layout keep the mixed cards. Tested at 1280 and 375 for all three learners and CBL off; no console errors.
+
+- [x] "Tab style" switch with three mockups for the user to choose (worry: the underline tabs may go unnoticed): **Tiles** (default; type illustration, count and a hint such as "1 due"; closest to L-05 "category buttons near the top"), **Pills** (segmented control with type icons), **Sidebar** (vertical list with hints on desktop, a pill row on mobile), plus the old **Underline** to compare. URL param `tabs=`. Arrow keys work in all four. No horizontal scroll at 375px; no console errors.
+
+- [x] Tab style decided: **Pills** (the user liked the sidebar, but pills fit the overall structure better). The Tab style switch, tiles, sidebar and underline styles were removed; old `?tabs=` links fall back to pills. Tested at 1280 and 375, CBL off, one-page layout; no console errors.
+
+- [x] Layout fixed to **tabs** (user decision): the Layout switch and the one-page version (resume/due panels, pathway cards, type tiles, Show all) were removed. The "layout" open question now asks Zhi to agree to tabs instead of the doc's one long page.
+- [x] **CBL always on** (user decision): the "CBL in org" switch was removed. `kindsOn()` still respects an org setting (L-08), so it can come back if needed.
+- [x] message-to-zhi.md updated to match (no one-page or CBL-off mention; tabs with their own cards).
+- [x] Tested: all tabs, search and empty search, By skill rows, Show on page (norole), Today top bar; old links with `layout=doc` / `cbl=off` open the tabs with CBL on; no horizontal scroll at 375px; no console errors. (A first try lost the due-list helpers with the one-page code; restored.)
+
+- [x] Courses tab: at most 3 courses per row (2 below 860px, 1 on mobile).
+
+- [x] Less packed hierarchy on the type tabs: the repeated tab heading (icon + "Courses" + SCORM/xAPI description) is gone, so the levels are Learn -> pills -> Your learning / Explore -> cards. Section headings are now 19px with a count chip, with more room around them (32px under the pills, 44px between sections). Course covers no longer repeat the category; items in progress show only a deadline under the title (no "Started by you" / "In your plan"). Question markers moved to the first section heading. Same on all four tabs; tested at 1280 and 375, no console errors.
+
+## Next
+- [ ] Review with Zhi Chuen, together with the Courses handover. Message draft in `docs/message-to-zhi.md`.
+- [ ] L-12 (event tracking for page views, filter use and item starts) is not visible in a prototype; list the events in the handover spec.
+- [ ] Not built: Dashboard changes (L-03 asks for quick resume there too; open question), admin views, activity players, Bites (on the Dashboard per the doc).
+- [ ] Bahasa Indonesia labels: not done (same open question as the Career Planner).
+- [ ] Not deployed. Push only when the user says it is final.
