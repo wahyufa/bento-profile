@@ -253,14 +253,34 @@ a { color: inherit; }
 .ccard .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: auto; padding-top: 4px; }
 .ccard .foot .btn { padding: 8px 18px; font-size: 14px; }
 
-/* PALS: compact rows, grouped by skill category */
-.plist { background: var(--surface); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(23,26,38,.05); padding: 6px; }
-.plist + .plist { margin-top: 12px; }
-.plist h4 { font-size: 14.5px; font-weight: 700; padding: 10px 12px 4px; display: flex; gap: 8px; align-items: baseline; }
-.plist h4 span { font-size: 12.5px; font-weight: 600; color: var(--muted); }
-.plist .rows a + a { border-top: 1px solid var(--line); border-radius: 0; }
-.pcols { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; align-items: start; }
-.pcols .plist + .plist { margin-top: 0; }
+/* PALS: one recommended card, then mastery cards */
+.prec { display: grid; grid-template-columns: 120px minmax(0, 1fr) 120px; gap: 24px; align-items: center; background: linear-gradient(120deg, var(--k-pals-soft), #fff 70%); border-radius: var(--radius-lg); box-shadow: 0 1px 3px rgba(23,26,38,.08); padding: 22px 26px; margin: 8px 0 8px; position: relative; }
+.prec > img { width: 120px; height: 120px; object-fit: contain; }
+.prec .body { display: grid; gap: 6px; }
+.prec h2 { font-size: 22px; line-height: 1.25; font-weight: 700; }
+.prec h2 a { text-decoration: none; }
+.prec h2 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.prec p { font-size: 14.5px; }
+.prec .cta { display: flex; flex-wrap: wrap; gap: 10px 16px; align-items: center; margin-top: 6px; }
+.prec .cta .btn { padding: 10px 24px; }
+.tag-adapt { display: inline-flex; gap: 6px; align-items: center; font-size: 13px; font-weight: 600; color: var(--k-pals); }
+.prec .mside { display: grid; justify-items: center; gap: 6px; font-size: 13px; font-weight: 600; color: var(--muted); }
+.prec .mside .mring { transform: scale(1.35); margin-bottom: 8px; }
+.mring { position: relative; display: inline-grid; place-items: center; width: 46px; height: 46px; flex: none; }
+.mring svg { position: absolute; inset: 0; }
+.mring b { font-size: 11.5px; font-weight: 700; }
+.mgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.mcard { position: relative; background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 1px 2px rgba(23,26,38,.05); padding: 18px 20px; display: grid; gap: 10px; align-content: start; transition: box-shadow .15s, transform .15s; }
+.mcard:hover { box-shadow: 0 10px 28px rgba(23,26,38,.12); transform: translateY(-2px); }
+.mcard .top { display: flex; align-items: center; gap: 10px; }
+.mcard .lv { font-size: 13px; font-weight: 600; color: var(--muted); }
+.mcard .top .st { margin-left: auto; }
+.mcard h4 { font-size: 17px; line-height: 1.3; font-weight: 700; }
+.mcard h4 a { text-decoration: none; }
+.mcard h4 a::after { content: ""; position: absolute; inset: 0; border-radius: var(--radius-lg); }
+.mcard .sk { font-size: 13px; color: var(--muted); line-height: 1.45; }
+.mcard .foot { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; font-size: 13px; margin-top: 4px; }
+.mcard .foot .btn { padding: 8px 18px; font-size: 14px; margin-left: auto; }
 
 /* CBL: scenario cards */
 .bgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
@@ -315,6 +335,11 @@ a { color: inherit; }
   html { scroll-padding-top: 130px; }
   .hero { grid-template-columns: minmax(0, 1fr); }
   .cgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .prec { grid-template-columns: 90px minmax(0, 1fr); }
+  .prec > img { width: 90px; height: 90px; }
+  .prec .mside { grid-column: 2; justify-items: start; justify-content: start; grid-auto-flow: column; align-items: center; }
+  .prec .mside .mring { transform: none; margin: 0; }
   .hero .due-col { border-left: 0; border-top: 1px solid var(--line); padding: 16px 0 0; margin: 0 24px 22px; }
 }
 @media (min-width: 861px) { .appnav.m { display: none; } }
@@ -332,7 +357,11 @@ a { color: inherit; }
   .stepper li.now span { display: block; }
   .skillrow > button { grid-template-columns: minmax(0, 1fr) auto; }
   .skillrow .bar { grid-column: 1 / -1; grid-row: 2; }
-  .pcols { grid-template-columns: minmax(0, 1fr); }
+  .mgrid { grid-template-columns: minmax(0, 1fr); }
+  .prec { grid-template-columns: minmax(0, 1fr); padding: 18px 16px; gap: 12px; }
+  .prec > img { width: 72px; height: 72px; grid-column: 1; }
+  .prec .mside { grid-column: 1; justify-items: start; justify-content: start; grid-auto-flow: column; align-items: center; }
+  .prec .mside .mring { transform: none; margin: 0; }
   .cgrid { grid-template-columns: minmax(0, 1fr); }
   .atable thead { display: none; }
   .atable, .atable tbody, .atable tr, .atable td { display: block; }
@@ -383,9 +412,13 @@ a { color: inherit; }
     try { var v = localStorage.getItem(CAREER.STORE_KEY); if (v) { var o = JSON.parse(v); if (o && o.paths && o.roles) return o; } } catch (e) { /* use the seed */ }
     return CAREER.seed();
   })();
+  // Only 6 PALS courses in this prototype (the shared sample has 16; real organisations have a handful).
+  // Kept: the ones the sample learners use (p1 done, p2 in progress, p5 and p8 assigned) plus two to explore.
+  var PALS_KEEP = ['p1', 'p2', 'p3', 'p5', 'p8', 'p13'];
+  CAREER.CONTENT = CAREER.CONTENT.filter(function (c) { return c.kind !== 'PALS' || PALS_KEEP.indexOf(c.id) !== -1; });
   var CONTENT = {}; CAREER.CONTENT.forEach(function (c) { CONTENT[c.id] = c; });
-  var SKILL_CAT = {}, CATS = {};
-  STORE.categories.forEach(function (k) { CATS[k.id] = k; k.skills.forEach(function (s) { SKILL_CAT[s.id] = k.id; }); });
+  var SKILL_CAT = {}, CATS = {}, SKILL_NAME = {};
+  STORE.categories.forEach(function (k) { CATS[k.id] = k; k.skills.forEach(function (s) { SKILL_CAT[s.id] = k.id; SKILL_NAME[s.id] = s.name; }); });
   function skillsOf(id) { var t = STORE.tags && STORE.tags[id]; return t ? t.map(function (x) { return x.s; }) : (CONTENT[id] ? CONTENT[id].skills : []); }
   function catsOf(id) { var out = []; skillsOf(id).forEach(function (s) { var k = SKILL_CAT[s]; if (k && out.indexOf(k) === -1) out.push(k); }); return out; }
 
@@ -406,6 +439,7 @@ a { color: inherit; }
     Assessment: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>'
   };
   var I = {
+    spark: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/></svg>',
     search: '<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',
     bell: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg>',
     lock: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 018 0v4"/></svg>',
@@ -429,7 +463,7 @@ a { color: inherit; }
   var PEOPLE = {
     ayu: { uid: 'u1', last: 'c5', lastNote: 'Lesson 4 of 8 · The moments that matter',
       state: { c1: { s: 'done' }, c2: { s: 'done' }, c3: { s: 'done' }, c4: { s: 'done' }, a1: { s: 'done', score: 90 },
-        c5: { s: 'prog', p: 0.4 }, b1: { s: 'done', score: 82, tries: 2 }, p1: { s: 'done' }, p2: { s: 'prog' }, c8: { s: 'prog', p: 0.2 } },
+        c5: { s: 'prog', p: 0.4 }, b1: { s: 'done', score: 82, tries: 2 }, p1: { s: 'done' }, p2: { s: 'prog', mastery: 0.45 }, c8: { s: 'prog', p: 0.2 } },
       picks: {},   // the Communication stage opens after Customer Experience; p1 and p2 were started on her own
       due: { c5: '2026-12-20', b2: '2026-12-31', p8: '2027-01-09' },
       assigned: { p8: 'Open Day volunteers' } },
@@ -539,7 +573,7 @@ a { color: inherit; }
     { id: 'resume', q: 'Quick resume on the Dashboard (L-03) vs "Dashboard stays unchanged" (4.2). Does the Dashboard get quick resume in this phase, or does it already have it?', where: 'Pick up where you left off' },
     { id: 'due', q: 'Due and assigned is placed at the top, next to quick resume, because deadlines matter more than browsing. Items assigned through Groups show here too (also without a deadline) and are not counted in the pathway. OK?', where: 'Due and assigned' },
     { id: 'scope', q: 'What does each activity type list: only what is assigned to or started by the learner, or everything the organisation has enabled? The prototype shows everything, the learner\'s own items first.', where: 'Courses (each activity type)', tab: 'Course' },
-    { id: 'progress', q: 'Card progress (L-06): Courses show the % of lessons done. What should PALS (adaptive, no fixed length), CBL (attempts, best score) and Assessments show while in progress?', where: 'PALS courses', tab: 'PALS' },
+    { id: 'progress', q: 'Card progress (L-06): Courses show the % of lessons done. PALS adapts and has no fixed length, so the prototype shows mastery instead (Not started, Developing, Proficient, with a ring) and one recommended PALS course on top. Does PALS track mastery like this? What should CBL (attempts, best score) and Assessments show?', where: 'PALS courses', tab: 'PALS' },
     { id: 'search', q: 'Search (L-07): only the learner\'s own activities, or everything they can open in the organisation?', where: 'Search' },
     { id: 'norole', q: 'Learners with no job role: the prototype still gives them the Foundation path (it is for everyone). Learning assigned through Groups is not counted in the pathway; it shows under Due and assigned, with or without a deadline. Correct?', where: 'Learner with no role', prep: function () { S.who = 'norole'; } }
   ];
@@ -799,6 +833,15 @@ a { color: inherit; }
     if (!ids.length) return h + '<div class="empty"><h3>No ' + esc(KIND_MANY[k].toLowerCase()) + ' yet</h3><p>When your organisation adds some, they show here.</p></div></section>';
     var view = { Course: courseGroup, PALS: palsGroup, CBL: cblGroup, Assessment: assessGroup }[k];
     var first = true;
+    if (k === 'PALS') {
+      var rec = recommendPals(ids, steps);
+      if (rec) {
+        h += palsRecHtml(rec, steps);
+        var drop = function (list) { return list.filter(function (id) { return id !== rec.id; }); };
+        by.mine = drop(by.mine); by.avail = drop(by.avail);
+      }
+      marks = oq('scope');
+    }
     function group(title, list, explore) {
       var head = '<div class="tgroup"><h2>' + title + ' <span>' + list.length + '</span>' + (first ? marks : '') + '</h2>';
       first = false;
@@ -831,18 +874,51 @@ a { color: inherit; }
     }).join('') + '</div>';
   }
 
-  // PALS: rows; Explore is grouped by the first skill category
-  function palsRow(id, steps) {
-    var c = CONTENT[id], why = whyLine(id, steps);
-    return '<a ' + linkAttrs(id) + '><span><span class="t">' + esc(c.title) + '</span><span class="s"><span>' + c.mins + ' min · ' + esc(catNames(id)) + '</span>' + why + '</span></span>' + stPill(id, steps, true) + '</a>';
+  // PALS: mastery instead of % done, because the course adapts to the learner (open question "progress").
+  // Sample rule: completed = Proficient, in progress = Developing (with its mastery value), otherwise Not started.
+  function masteryOf(id) {
+    var s = stOf(id) || {};
+    if (s.s === 'done') return { v: 1, label: 'Proficient' };
+    if (s.s === 'prog') return { v: s.mastery != null ? s.mastery : 0.4, label: 'Developing' };
+    return { v: 0, label: 'Not started' };
   }
-  function palsGroup(ids, steps, explore) {
-    if (!explore) return '<div class="plist"><div class="rows">' + ids.map(function (id) { return palsRow(id, steps); }).join('') + '</div></div>';
-    var groups = {}, order = [];
-    ids.forEach(function (id) { var k = catsOf(id)[0] || '_'; if (!groups[k]) { groups[k] = []; order.push(k); } groups[k].push(id); });
-    order.sort(function (a, b) { return groups[b].length - groups[a].length; });
-    return '<div class="pcols">' + order.map(function (k) {
-      return '<div class="plist"><h4>' + esc(CATS[k] ? CATS[k].name : 'Other') + ' <span>' + groups[k].length + '</span></h4><div class="rows">' + groups[k].map(function (id) { return palsRow(id, steps); }).join('') + '</div></div>';
+  function ring(m) {
+    var c = 2 * Math.PI * 18, on = Math.round(c * m.v * 10) / 10;
+    return '<span class="mring" role="img" aria-label="Mastery: ' + m.label + '"><svg width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="23" r="18" fill="none" stroke="var(--line)" stroke-width="5"/>' +
+      (m.v ? '<circle cx="23" cy="23" r="18" fill="none" stroke="var(--k-pals)" stroke-width="5" stroke-linecap="round" stroke-dasharray="' + on + ' ' + c.toFixed(1) + '" transform="rotate(-90 23 23)"/>' : '') +
+      '</svg><b>' + Math.round(m.v * 100) + '%</b></span>';
+  }
+  function skillList(id) { return skillsOf(id).map(function (x) { return SKILL_NAME[x] || x; }).join(', '); }
+  // One PALS course to point at: due soonest, then assigned, then in progress, then one that builds a skill of the learner's role
+  function recommendPals(ids, steps) {
+    var P = PEOPLE[S.who], open = ids.filter(function (id) { return !isDone(id) && status(id, steps) !== 'later'; });
+    if (!open.length) return null;
+    var due = open.filter(function (id) { return P.due[id]; }).sort(function (a, b) { return daysTo(P.due[a]) - daysTo(P.due[b]); })[0];
+    if (due) return { id: due, why: dueText(P.due[due]) + ' · set by your organisation' };
+    var asg = open.filter(function (id) { return P.assigned[id]; })[0];
+    if (asg) return { id: asg, why: 'Assigned to you · ' + P.assigned[asg] };
+    var prog = open.filter(function (id) { return status(id, steps) === 'prog'; })[0];
+    if (prog) return { id: prog, why: 'You started this one' };
+    var me = person(), roleSkills = me.role ? me.role.skills.map(function (x) { return x.s; }) : [];
+    var fit = open.filter(function (id) { return skillsOf(id).some(function (x) { return roleSkills.indexOf(x) !== -1; }); })[0];
+    if (fit) return { id: fit, why: 'Builds a skill your role needs' };
+    return { id: open[0], why: 'A good place to start' };
+  }
+  function ctaOf(id, steps) { var st = status(id, steps); return st === 'prog' ? 'Continue' : st === 'done' ? 'Review' : st === 'later' ? '' : 'Start'; }
+  function palsRecHtml(rec, steps) {
+    var c = CONTENT[rec.id], m = masteryOf(rec.id);
+    return '<section class="prec" aria-labelledby="precH"><img src="' + ASSETS + 'illustrations/pals.webp" alt="">' +
+      '<div class="body"><div class="eyebrow">Recommended for you ' + oq('progress') + '</div><h2 id="precH"><a ' + linkAttrs(rec.id) + '>' + esc(c.title) + '</a></h2>' +
+      '<p>' + esc(rec.why) + '</p><p class="muted">' + c.mins + ' min · builds ' + esc(skillList(rec.id)) + '</p>' +
+      '<div class="cta"><span class="btn primary" aria-hidden="true">' + ctaOf(rec.id, steps) + '</span><span class="tag-adapt">' + I.spark + ' Adapts to how you answer</span></div></div>' +
+      '<div class="mside">' + ring(m) + '<span>' + m.label + '</span></div></section>';
+  }
+  function palsGroup(ids, steps) {
+    return '<div class="mgrid">' + ids.map(function (id) {
+      var c = CONTENT[id], m = masteryOf(id), cta = ctaOf(id, steps), why = whyLine(id, steps);
+      return '<article class="mcard"><div class="top">' + ring(m) + '<span class="lv">' + m.label + '</span>' + stPill(id, steps, true) + '</div>' +
+        '<h4><a ' + linkAttrs(id) + '>' + esc(c.title) + '</a></h4><p class="sk">Builds ' + esc(skillList(id)) + '</p>' +
+        '<div class="foot"><span class="muted">' + c.mins + ' min</span>' + (why ? ' ' + why : '') + (cta ? '<span class="btn' + (status(id, steps) === 'avail' ? '' : ' primary') + '" aria-hidden="true">' + cta + '</span>' : '') + '</div></article>';
     }).join('') + '</div>';
   }
 

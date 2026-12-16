@@ -54,9 +54,12 @@ Causes: about 225px pinned at the top (prototype bar, app bar, chips + search on
 
 - [x] Less packed hierarchy on the type tabs: the repeated tab heading (icon + "Courses" + SCORM/xAPI description) is gone, so the levels are Learn -> pills -> Your learning / Explore -> cards. Section headings are now 19px with a count chip, with more room around them (32px under the pills, 44px between sections). Course covers no longer repeat the category; items in progress show only a deadline under the title (no "Started by you" / "In your plan"). Question markers moved to the first section heading. Same on all four tabs; tested at 1280 and 375, no console errors.
 
+- [x] PALS tab redesigned (the row list felt dull): one **Recommended for you** card on top (due soonest, then assigned, then in progress, then a skill the learner's role needs), then **mastery cards** with a ring and level (Not started / Developing / Proficient), "Builds <skills>", Start / Continue. PALS limited to 6 in this prototype (p1, p2, p3, p5, p8, p13), filtered in the Learn page only; career-data.js is unchanged. Pathway (6 of 12), By skill and Due lists unchanged. Open question "progress" now asks whether PALS tracks mastery like this. Tested at 1280, 800 and 375; fixed the recommended card overlapping on mobile.
+
 ## Next
 - [ ] Review with Zhi Chuen, together with the Courses handover. Message draft in `docs/message-to-zhi.md`.
 - [ ] L-12 (event tracking for page views, filter use and item starts) is not visible in a prototype; list the events in the handover spec.
 - [ ] Not built: Dashboard changes (L-03 asks for quick resume there too; open question), admin views, activity players, Bites (on the Dashboard per the doc).
 - [ ] Bahasa Indonesia labels: not done (same open question as the Career Planner).
-- [ ] Not deployed. Push only when the user says it is final.
+- [x] Pushed (commit 3516673, 16 Dec 2026). Live and checked: /ATLAS/learn, /ATLAS/courses, /ATLAS/courses/admin redirect to their pages (200); assets load; docs/ stays off Vercel (404).
+- [ ] Send the message to Zhi Chuen (docs/message-to-zhi.md).
