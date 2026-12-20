@@ -56,6 +56,19 @@ Causes: about 225px pinned at the top (prototype bar, app bar, chips + search on
 
 - [x] PALS tab redesigned (the row list felt dull): one **Recommended for you** card on top (due soonest, then assigned, then in progress, then a skill the learner's role needs), then **mastery cards** with a ring and level (Not started / Developing / Proficient), "Builds <skills>", Start / Continue. PALS limited to 6 in this prototype (p1, p2, p3, p5, p8, p13), filtered in the Learn page only; career-data.js is unchanged. Pathway (6 of 12), By skill and Due lists unchanged. Open question "progress" now asks whether PALS tracks mastery like this. Tested at 1280, 800 and 375; fixed the recommended card overlapping on mobile.
 
+- [x] **My Career merged into Learn** (Zhi Chuen asked, 17 Dec 2026). The Career Planner learner side now lives in the Learn tabs; the My Career top-bar item goes away.
+  - Tabs in two groups: For you · My path · My skills | Courses · PALS courses · CBL role-plays · Assessments. My path shows "1 due" when a renewal is due. The learning record opens from My path (`?tab=record`), not as its own tab.
+  - **My path** (ported from L1): paths in order (done / now / renewal due / opens later), a "Renew your compliance" block, the current path card with done, open and locked stages, Choose-from stages with picks (pick, remove, filter by type and skill), and a Completed paths card.
+  - **My skills** (ported from L2): role skills grouped by category with band vs target (these are now the skill-category pathways, L-13), how much of the plan in each category is done, other skills, a Phase 2 next-role teaser, and a skill detail dialog (completed, in your plan, more to explore).
+  - **Learning record**: online and offline records with renewal status; filters All / Renewals / Offline.
+  - **For you**: the "By skill" rows were replaced by a short "Your skills" summary (they repeated My skills); the pathway card links to My path; expired and soon-due renewals come first in Due and assigned; the hero shows a renewal ("Due again") or "Choose what to learn" when that is the next step.
+  - **Learners** now match the Career Planner: Mid-path (`who=ayu`, old links work), Renewal due (nominated, compliance expired, Growth path open), New joiner, No role. Renewals use the path items' renew years and the completion dates.
+  - **Simulate**: "Complete next item" and Reset in the yellow bar; Start then Continue on any item also completes it, with a message for a finished stage or path. Changes last until reload or until the learner is switched.
+  - PALS in this prototype: 7 (p6 added for the renewal learner).
+  - Open questions: 13. "pathway" now asks Zhi to confirm the merge; "catpath" points to My skills; new "scoring" (bands) and "renewal" (this phase or Phase 2).
+  - Tested at 1280, 800 and 375 for all four learners on For you, My path, My skills, record and PALS (no horizontal scroll), the simulation from Mid-path to the end of the role path, pick / unpick / filters, renew (start, finish), search from My path, skill dialog, and Show on page for the new questions. No console errors.
+  - The old Career Planner learner prototype is unchanged and still works on its own.
+
 ## Next
 - [ ] Review with Zhi Chuen, together with the Courses handover. Message draft in `docs/message-to-zhi.md`.
 - [ ] L-12 (event tracking for page views, filter use and item starts) is not visible in a prototype; list the events in the handover spec.
