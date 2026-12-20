@@ -364,12 +364,20 @@ a { color: inherit; }
   .grid { grid-template-columns: minmax(0, 1fr); }
 }
 
-/* ---------- Learn tabs: two groups (the learner's plan, then activity types) ---------- */
-.lsep { flex: none; width: 1px; align-self: stretch; margin: 6px 4px; background: var(--line); }
-.lpill i.k-path { background: #E8EDF5; color: var(--navy); }
-.lpill i.k-skills { background: #E0F3F6; color: #0E7C8F; }
-.lpill em.warn { color: var(--red); }
-.lpill[aria-selected="true"] em.warn { color: #FFD3CD; }
+/* ---------- My Career: top-bar item, header and its tabs (as in the Career Planner learner prototype) ---------- */
+.appnav a em { font-style: normal; font-size: 10.5px; font-weight: 700; background: var(--accent-soft); color: var(--accent-ink); border-radius: 6px; padding: 1px 6px; margin-left: 6px; vertical-align: 2px; }
+.chead { display: grid; grid-template-columns: 64px minmax(0, 1fr) 220px; gap: 18px; align-items: center; background: var(--surface); border-radius: var(--radius-lg); box-shadow: 0 1px 2px rgba(23,26,38,.05); padding: 22px 24px; margin-bottom: 8px; }
+.chead .face { width: 64px; height: 64px; border-radius: 50%; background: linear-gradient(135deg, #1FB6D6, var(--primary)); color: #fff; display: grid; place-items: center; font-size: 26px; font-weight: 600; }
+.chead h1 { font-size: 26px; line-height: 1.25; color: var(--navy); }
+.chead .who p { display: flex; flex-wrap: wrap; gap: 4px 10px; font-size: 15px; color: var(--muted); }
+.chead .who p b { color: var(--ink); }
+.chead .plan { display: grid; gap: 4px; text-align: right; font-size: 13px; color: var(--muted); }
+.chead .plan b { font-size: 22px; color: var(--navy); line-height: 1.2; }
+.ctabs { display: flex; gap: 6px; border-bottom: 1px solid var(--line); margin: 18px 0 26px; overflow-x: auto; scrollbar-width: none; }
+.ctab { flex: none; border: 0; background: none; padding: 12px 14px 10px; font-size: 15px; font-weight: 500; color: var(--muted); border-bottom: 3px solid transparent; display: inline-flex; align-items: center; gap: 8px; }
+.ctab:hover { color: var(--ink); }
+.ctab[aria-current="page"] { color: var(--navy); font-weight: 600; border-bottom-color: var(--accent); }
+.ctab .cnt { font-size: 11.5px; font-weight: 700; background: var(--red-soft); color: var(--red); border-radius: 999px; padding: 0 8px; }
 .stepper li.renew::before { background: var(--green); }
 .stepper li.renew .dot { background: var(--accent); border-color: var(--accent); color: #fff; font-size: 12px; font-weight: 800; font-style: normal; }
 .btn.sm { padding: 7px 16px; font-size: 13.5px; }
@@ -517,7 +525,6 @@ a { color: inherit; }
 .dg p.muted { font-size: 14px; }
 
 /* ---------- Learning record ---------- */
-.backlink { margin-bottom: 14px; }
 .rec-h { display: flex; justify-content: space-between; gap: 16px; align-items: flex-end; flex-wrap: wrap; margin-bottom: 12px; }
 .rec-h h2 { font-size: 20px; font-weight: 700; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .rec-h p { font-size: 14px; color: var(--muted); max-width: 62ch; }
@@ -531,6 +538,10 @@ a { color: inherit; }
   .skr .tw { grid-column: 1 / -1; grid-row: 2; }
 }
 @media (max-width: 640px) {
+  .chead { grid-template-columns: 48px minmax(0, 1fr); padding: 18px 16px; }
+  .chead .face { width: 48px; height: 48px; font-size: 20px; }
+  .chead h1 { font-size: 21px; }
+  .chead .plan { grid-column: 1 / -1; text-align: left; }
   .stg-b { padding-left: 0; }
   .prow { grid-template-columns: 22px minmax(0, 1fr); }
   .prow > .btn { grid-column: 2; justify-self: start; }
@@ -682,6 +693,7 @@ a { color: inherit; }
     if (S.marks) p.set('marks', 'on');
     var qs = p.toString(); history.replaceState(null, '', location.pathname + (qs ? '?' + qs : '') + location.hash);
   }
+  function isCareer() { return PLAN_TABS.indexOf(S.tab) !== -1; }   // My Career: its own top-bar item
   function validTab(t) { return t === 'foryou' || PLAN_TABS.indexOf(t) !== -1 || kindsOn().indexOf(t) !== -1; }
   function kindsOn() { return KINDS.filter(function (k) { return k !== 'CBL' || S.cbl; }); }   // L-08: only types enabled for the org
   function enabled(id) { return CONTENT[id] && kindsOn().indexOf(CONTENT[id].kind) !== -1; }
@@ -775,13 +787,13 @@ a { color: inherit; }
   // OPEN QUESTIONS for Zhi Chuen, shown where they apply (same pattern as the Career Planner prototypes)
   // ==========================================================================
   var OQS = [
-    { id: 'pathway', q: 'My Career is now part of Learn, as asked: For you, My path and My skills sit next to the activity types, and the My Career top-bar item goes away. The learning record opens from My path instead of having its own tab. Is that the merge you had in mind?', where: 'My path', tab: 'path' },
+    { id: 'pathway', q: 'The Career Planner learner side is now in the same prototype as Learn, and My Career stays its own top-bar item (Dashboard, Learn, My Career, Performance Analytics) with My path, My skills and the learning record. Learn links to it from the pathway and skills cards. Is that the merge you had in mind?', where: 'My Career · My path', tab: 'path' },
     { id: 'catpath', q: 'Skill-category pathways (L-13) now live in My skills: each category lists its skills with your band against your role\'s target, how much of your plan in that category is done, and what builds each skill. Is that what skill-category pathways should mean?', where: 'My skills', tab: 'skills' },
     { id: 'scoring', q: 'Skill bands rise by completion here (one band for every two completed items tagged with the skill). Should they be weighted by assessment scores instead? Depends on Skills Analytics.', where: 'My skills', tab: 'skills' },
     { id: 'renewal', q: 'Renewals: compliance items come back when they expire (Due and assigned, My path, learning record), and later stages stay open meanwhile. Is renewal part of this phase or Phase 2?', where: 'Renewal due', tab: 'path', prep: function () { S.who = 'renewal'; } },
-    { id: 'layout', q: 'Layout: the doc describes one long page whose type buttons scroll to each section (L-05), while the user story and L-12 talk about filtering. We propose tabs inside Learn instead (For you, My path, My skills, then Courses, PALS courses, CBL role-plays, Assessments): one long page with resume, deadlines, pathways and four lists felt crowded, and each tab now has one clear thing to look at first. OK to go with tabs?', where: 'Learn tabs' },
+    { id: 'layout', q: 'Layout: the doc describes one long page whose type buttons scroll to each section (L-05), while the user story and L-12 talk about filtering. We propose tabs inside Learn instead (For you, Courses, PALS courses, CBL role-plays, Assessments): one long page with resume, deadlines, pathways and four lists felt crowded, and each tab now has one clear thing to look at first. OK to go with tabs?', where: 'Learn tabs' },
     { id: 'courselist', q: 'The Courses handover includes an "All courses" page, reached from the Courses item in today\'s top bar. With Learn, that item goes away and the Courses tab here takes its place. Should IT still build the All courses page now, or wait for Learn?', where: 'Courses', tab: 'Course' },
-    { id: 'types', q: 'Section 4.1 still says "to confirm" while section 8 says there are no open questions. Are these the four types? Which top-bar entries go away (L-02): Courses, Assessments, CBL, PALS, and My Career?', where: 'Top bar' },
+    { id: 'types', q: 'Section 4.1 still says "to confirm" while section 8 says there are no open questions. Are these the four types? Which top-bar entries go away (L-02)? The prototype removes Courses, Assessments, CBL and PALS, and keeps My Career.', where: 'Top bar' },
     { id: 'resume', q: 'Quick resume on the Dashboard (L-03) vs "Dashboard stays unchanged" (4.2). Does the Dashboard get quick resume in this phase, or does it already have it?', where: 'Pick up where you left off' },
     { id: 'due', q: 'Due and assigned is placed at the top, next to quick resume, because deadlines matter more than browsing. Items assigned through Groups show here too (also without a deadline) and are not counted in the pathway. OK?', where: 'Due and assigned' },
     { id: 'scope', q: 'What does each activity type list: only what is assigned to or started by the learner, or everything the organisation has enabled? The prototype shows everything, the learner\'s own items first.', where: 'Courses (each activity type)', tab: 'Course' },
@@ -800,14 +812,16 @@ a { color: inherit; }
   // RENDER
   // ==========================================================================
   function renderAppbar() {
-    var learn = S.nav === 'learn';
+    var learn = S.nav === 'learn', career = isCareer();
+    // [label, current page, tab it opens]; items without a tab are outside this preview
     var items = learn
-      ? [['Dashboard', false], ['Learn', true], ['Performance Analytics', false]]
+      ? [['Dashboard', false], ['Learn', !career, 'foryou'], ['My Career', career, 'path'], ['Performance Analytics', false]]
       : [['Dashboard', false], ['Courses', false], ['Assessments', false], ['CBL', false], ['Performance', false], ['PALS', false]];
     if (!learn && !S.cbl) items = items.filter(function (x) { return x[0] !== 'CBL'; });
     var nav = function (cls) {
       return '<nav class="appnav' + cls + '" aria-label="Main">' + items.map(function (x) {
-        return '<a href="#"' + (x[1] ? ' aria-current="page"' : ' data-toast="' + esc(x[0]) + ' is not part of this preview"') + '>' + esc(x[0]) + '</a>';
+        var act = x[2] ? ' data-tab="' + x[2] + '"' : ' data-toast="' + esc(x[0]) + ' is not part of this preview"';
+        return '<a href="#"' + (x[1] ? ' aria-current="page"' : '') + act + '>' + esc(x[0]) + (x[0] === 'My Career' ? '<em>New</em>' : '') + '</a>';
       }).join('') + '</nav>';
     };
     var me = person();
@@ -824,17 +838,22 @@ a { color: inherit; }
     var app = $('#app');
     if (S.nav === 'today') {
       app.innerHTML = '<div class="today-note"><div><span class="eyebrow">Today ' + oq('types') + '</span><h1 style="font-size:24px;line-height:1.3">Every activity type has its own top-bar entry</h1>' +
-        '<p class="muted">Learners need to know where each activity lives: Courses, Assessments, CBL and PALS are separate pages, next to Dashboard and Performance. The Career Planner adds a seventh, My Career; with Learn it becomes My path and My skills inside Learn.</p>' +
+        '<p class="muted">Learners need to know where each activity lives: Courses, Assessments, CBL and PALS are separate pages, next to Dashboard and Performance. The Career Planner adds a seventh, My Career, which stays next to Learn.</p>' +
         '<p><button class="btn primary" type="button" data-set="nav" data-val="learn">See the top bar with Learn</button></p></div></div>';
       document.title = 'Today · ATLAS Learn Tab Prototype';
       return;
     }
     var steps = plan();
     if (!validTab(S.tab)) S.tab = 'foryou';   // e.g. CBL switched off while on its tab
-    var panel = '<div id="results" role="tabpanel" aria-labelledby="tab-' + (S.tab === 'record' ? 'path' : S.tab) + '">' + panelHtml(steps) + '</div>';
-    app.innerHTML = '<div class="page">' + learnHeadHtml() +
-      tabsHtml() + panel + '</div>';
-    document.title = ({ path: 'My path', skills: 'My skills', record: 'Learning record' }[S.tab] || 'Learn') + ' · ATLAS Learn Tab Prototype';
+    if (isCareer()) {
+      app.innerHTML = '<div class="page">' + careerHeadHtml(steps) + careerTabsHtml() + '<div id="results">' + panelHtml(steps) + '</div></div>';
+      document.title = { path: 'My path', skills: 'My skills', record: 'Learning record' }[S.tab] + ' · My Career · ATLAS Learn Tab Prototype';
+      renderOqFab();
+      return;
+    }
+    var panel = '<div id="results" role="tabpanel" aria-labelledby="tab-' + S.tab + '">' + panelHtml(steps) + '</div>';
+    app.innerHTML = '<div class="page">' + learnHeadHtml() + tabsHtml() + panel + '</div>';
+    document.title = 'Learn · ATLAS Learn Tab Prototype';
     renderOqFab();
   }
 
@@ -848,22 +867,16 @@ a { color: inherit; }
     return '<div class="learn-head"><div><h1>Learn</h1><p>Everything you are learning, in one place.</p></div>' + searchHtml() + '</div>';
   }
   var FORYOU_ICON = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>';
-  var PLAN_ICON = {
-    path: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="19" r="2.5"/><circle cx="18" cy="5" r="2.5"/><path d="M8.5 19H15a3.5 3.5 0 0 0 0-7H9a3.5 3.5 0 0 1 0-7h6.5"/></svg>',
-    skills: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M5 20V14M12 20V9M19 20V4"/></svg>'
-  };
-  // Learn tabs as a segmented control in two groups: the learner's own plan, then the activity types
+  // Learn tabs as a segmented control: For you, then the activity types
   function tabsHtml() {
-    var sel = S.tab === 'record' ? 'path' : S.tab, ren = renewalIds().length;
-    var pill = function (k, name, count, warn) {
-      var on = sel === k;
+    var pill = function (k, name, count) {
+      var on = S.tab === k;
       var attrs = 'type="button" role="tab" id="tab-' + k + '" data-tab="' + k + '" aria-selected="' + on + '" aria-controls="results" tabindex="' + (on ? '0' : '-1') + '"';
-      var icon = k === 'foryou' ? FORYOU_ICON : PLAN_ICON[k] || ICON[k];
-      return '<button ' + attrs + ' class="lpill"><i class="k-' + k + '">' + icon + '</i>' + esc(name) + (count !== '' && count != null ? '<em' + (warn ? ' class="warn"' : '') + '>' + count + '</em>' : '') + '</button>';
+      var icon = k === 'foryou' ? FORYOU_ICON : ICON[k];
+      return '<button ' + attrs + ' class="lpill"><i class="k-' + k + '">' + icon + '</i>' + esc(name) + (count !== '' && count != null ? '<em>' + count + '</em>' : '') + '</button>';
     };
     return '<div class="lpills" role="tablist" aria-label="Learn">' +
-      pill('foryou', 'For you') + pill('path', 'My path', ren ? ren + ' due' : '', true) + pill('skills', 'My skills') +
-      '<span class="lsep" aria-hidden="true"></span>' +
+      pill('foryou', 'For you') +
       kindsOn().map(function (k) { return pill(k, KIND_MANY[k], countOf(k)); }).join('') + '</div>' +
       (S.marks ? '<div class="oq-row">' + oq('layout') + oq('types') + oq('search') + '</div>' : '');
   }
@@ -1184,6 +1197,23 @@ a { color: inherit; }
     return out;
   }
 
+  // ---------- My Career page: who you are, your plan, and three tabs ----------
+  function careerHeadHtml(steps) {
+    var me = person(), P = PEOPLE[S.who], o = overall(steps), paths = pathsOf(steps);
+    var done = paths.filter(function (pp) { return pp.state === 'done'; }).length, name = me.u.name || 'Learner';
+    var joined = P.joined < 30 ? 'Joined ' + plural(P.joined, 'day') + ' ago' : 'Joined ' + fmtLong(agoDate(P.joined));
+    return '<section class="chead"><span class="face" aria-hidden="true">' + esc(name.charAt(0)) + '</span><div class="who"><h1>' + esc(name) + '</h1>' +
+      '<p>' + (me.role ? '<b>' + esc(me.role.title) + '</b><span>·</span><span>' + esc(deptName(me.role.dept)) + '</span>' : '<b>No job role yet</b>') + '<span>·</span><span>' + joined + '</span></p></div>' +
+      '<div class="plan"><span>Your learning plan</span><b>' + o.pct + '%</b><div class="bar" role="img" aria-label="' + o.pct + '% of your learning plan done"><i style="width:' + o.pct + '%"></i></div>' +
+      '<span>' + done + ' of ' + plural(paths.length, 'path') + ' complete</span></div></section>';
+  }
+  function careerTabsHtml() {
+    var ren = renewalIds().length;
+    var t = function (k, name, extra) { return '<button type="button" class="ctab" data-tab="' + k + '"' + (S.tab === k ? ' aria-current="page"' : '') + '>' + name + (extra || '') + '</button>'; };
+    return '<nav class="ctabs" aria-label="My Career">' + t('path', 'My path') + t('skills', 'My skills') +
+      t('record', 'Learning record', ren ? '<span class="cnt">' + ren + ' due</span>' : '') + '</nav>';
+  }
+
   // ---------- My path ----------
   function myPathHtml(steps) {
     var me = person(), paths = pathsOf(steps), ren = renewalIds(), h = '';
@@ -1375,7 +1405,7 @@ a { color: inherit; }
     $('#dlg').showModal();
   }
 
-  // ---------- Learning record (opened from My path) ----------
+  // ---------- Learning record ----------
   function recordHtml() {
     var P = PEOPLE[S.who];
     var rows = Object.keys(P.state).filter(function (id) { return CONTENT[id] && everDone(id); }).map(function (id) { return { id: id, x: CONTENT[id], d: doneDate(id), e: expiry(id) }; })
@@ -1384,8 +1414,7 @@ a { color: inherit; }
     rows.sort(function (a, b) { return b.d - a.d; });
     var isRen = function (r) { return r.st === 'expired' || r.st === 'soon'; };
     var list = rows.filter(function (r) { return S.rec === 'all' || (S.rec === 'renew' ? isRen(r) : r.x.offline); });
-    var h = '<button class="link backlink" type="button" data-tab="path">‹ My path</button>' +
-      '<div class="rec-h"><div><h2>Learning record ' + oq('renewal') + '</h2><p>Everything you have completed since you joined, online and offline. HR sees the same record.</p></div>' +
+    var h = '<div class="rec-h"><div><h2>Learning record ' + oq('renewal') + '</h2><p>Everything you have completed since you joined, online and offline. HR sees the same record.</p></div>' +
       '<div class="pfilters" role="group" aria-label="Show"><button type="button" data-rec="all" aria-pressed="' + (S.rec === 'all') + '">All (' + rows.length + ')</button>' +
       '<button type="button" data-rec="renew" aria-pressed="' + (S.rec === 'renew') + '">Renewals (' + rows.filter(isRen).length + ')</button>' +
       '<button type="button" data-rec="offline" aria-pressed="' + (S.rec === 'offline') + '">Offline (' + rows.filter(function (r) { return r.x.offline; }).length + ')</button></div></div>';
@@ -1534,10 +1563,12 @@ a { color: inherit; }
     var rc = t.closest('[data-rec]'); if (rc) { S.rec = rc.dataset.rec; render(); var r2 = $('[data-rec="' + S.rec + '"]'); if (r2) r2.focus(); return; }
     var tb = t.closest('[data-tab]');
     if (tb) {
-      var fromPill = tb.getAttribute('role') === 'tab';
+      e.preventDefault();
+      var fromPill = tb.getAttribute('role') === 'tab', fromCtab = tb.classList.contains('ctab');
       S.tab = tb.dataset.tab; S.q = fromPill ? S.q : ''; syncUrl(); render();
       if (fromPill) { var again = $('#tab-' + S.tab); if (again) again.focus(); }
-      else { var pl = $('.lpills'); if (pl) window.scrollTo(0, Math.max(0, pl.getBoundingClientRect().top + window.scrollY - 90)); }
+      else if (fromCtab) { var c2 = $('.ctab[data-tab="' + S.tab + '"]'); if (c2) c2.focus(); }
+      else window.scrollTo(0, 0);   // top-bar item or a link in the page: start the new page at the top
       return;
     }
     if (t.closest('[data-clear]')) { S.q = ''; var qi = $('#q'); qi.value = ''; refreshResults(); qi.focus(); return; }

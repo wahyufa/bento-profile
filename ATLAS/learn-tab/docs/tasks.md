@@ -69,6 +69,8 @@ Causes: about 225px pinned at the top (prototype bar, app bar, chips + search on
   - Tested at 1280, 800 and 375 for all four learners on For you, My path, My skills, record and PALS (no horizontal scroll), the simulation from Mid-path to the end of the role path, pick / unpick / filters, renew (start, finish), search from My path, skill dialog, and Show on page for the new questions. No console errors.
   - The old Career Planner learner prototype is unchanged and still works on its own.
 
+- [x] **My Career back as its own top-bar item** (user decision, 20 Dec 2026), still in the same prototype: Dashboard | Learn | My Career (New) | Performance Analytics. My Career has the Career Planner header (name, role, department, joined, plan % and paths complete) and its three tabs: My path, My skills, Learning record ("1 due" on renewals). Learn is back to five pills (For you + the four types); the pathway and skills cards on For you link into My Career. The record no longer has a back link (it is a tab). Open question "pathway" asks Zhi to confirm this merge; "types" now says the prototype keeps My Career. Tested: top-bar and tab navigation, links from For you, simulation, Show on page, all four learners at 375 and 800 with no horizontal scroll; no console errors.
+
 ## Next
 - [ ] Review with Zhi Chuen, together with the Courses handover. Message draft in `docs/message-to-zhi.md`.
 - [ ] L-12 (event tracking for page views, filter use and item starts) is not visible in a prototype; list the events in the handover spec.
